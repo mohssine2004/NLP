@@ -1,0 +1,17 @@
+# HTTPS local : certificat signé par l'autorité interne de Caddy.
+{$SITE_ADDRESS:localhost} {
+	tls internal
+
+	# TODO (sprint 1) : exiger une clé API sur /api (variable API_KEY).
+	# TODO (sprint 1) : limiter le débit sur /api. Ce n'est pas inclus dans
+	# l'image officielle, il faudra une image Caddy avec un module dédié.
+
+	# /api/health est transmis à l'API sous la forme /health.
+	handle_path /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		reverse_proxy web:80
+	}
+}
