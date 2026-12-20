@@ -1,4 +1,7 @@
-"""API du projet NLP. Squelette : seule la route de santé existe."""
+"""API du projet NLP. Seule la route de santé existe pour le moment.
+
+Le format de la future route de conversation est décrit dans schemas.py et docs/api.md.
+"""
 
 from fastapi import FastAPI
 
