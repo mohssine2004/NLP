@@ -1,0 +1,78 @@
+"""Format des échanges entre la PWA et l'API (future route de conversation).
+
+Proposition du ticket T02, décrite dans docs/api.md. Aucune logique n'est codée ici.
+
+Règle centrale : le texte renvoyé au témoin vient toujours d'une fiche validée ou
+d'un gabarit fixe, jamais d'un texte rédigé par le modèle de langage.
+"""
+
+from typing import Literal, Self
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+# fr : français, ar : arabe standard, ary : darija marocaine (code ISO 639-3).
+Language = Literal["fr", "ar", "ary"]
+
+ResponseKind = Literal[
+    "instruction",  # une étape d'une fiche validée
+    "question",  # une question fermée, par exemple quand la classification est incertaine
+    "out_of_scope",  # demande hors périmètre : rappel d'appeler le 141 ou le 15
+    "end",  # fin du parcours
+]
+
+
+class ChatRequest(BaseModel):
+    """Message envoyé par la PWA. Il contient un texte libre ou un bouton choisi."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    session_id: UUID | None = Field(default=None, description="Absent au premier message.")
+    message: str | None = Field(default=None, min_length=1, max_length=1000)
+    choice_id: str | None = Field(default=None, min_length=1, max_length=64)
+    language: Language | None = Field(default=None, description="Absent si la langue n'est pas connue.")
+
+    @model_validator(mode="after")
+    def message_or_choice(self) -> Self:
+        if (self.message is None) == (self.choice_id is None):
+            raise ValueError("Envoyer soit message, soit choice_id.")
+        return self
+
+
+class Choice(BaseModel):
+    """Bouton de réponse proposé au témoin."""
+
+    id: str
+    label: str
+
+
+class EmergencyNumber(BaseModel):
+    number: str
+    service: str
+
+
+class SheetSource(BaseModel):
+    """Origine du texte affiché : fiche, étape, version et source de la fiche."""
+
+    sheet_id: str
+    sheet_version: str
+    step_id: str
+    source: str
+
+
+class ChatResponse(BaseModel):
+    """Réponse de l'API. Le texte vient d'une fiche validée ou d'un gabarit fixe."""
+
+    session_id: UUID
+    kind: ResponseKind
+    language: Language
+    text: str
+    source: SheetSource | None = None
+    choices: list[Choice] = Field(default_factory=list)
+    emergency_numbers: list[EmergencyNumber]
+
+    @model_validator(mode="after")
+    def instruction_has_source(self) -> Self:
+        if self.kind == "instruction" and self.source is None:
+            raise ValueError("Une consigne doit indiquer sa fiche, sa version et sa source.")
+        return self

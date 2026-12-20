@@ -78,6 +78,8 @@ NLP/
 ├── proxy/                # Caddyfile (HTTPS local et routage)
 ├── api/                  # API FastAPI
 │   ├── main.py           # route GET /health
+│   ├── config.py         # configuration lue dans l'environnement
+│   ├── schemas.py        # format des échanges avec la PWA
 │   ├── graph/            # TODO : arbre de décision
 │   ├── classification/   # TODO : classification des messages
 │   ├── guardrails/       # TODO : garde-fous
@@ -85,8 +87,8 @@ NLP/
 ├── web/                  # application React (PWA)
 ├── speech/               # TODO : Whisper et synthèse vocale
 ├── data/protocoles/      # fiches validées (vide)
-├── tests/                # test de la route /health
-└── docs/                 # documentation
+├── tests/                # tests de l'API
+└── docs/                 # documentation, dont api.md (format des échanges)
 ```
 
 Seul le proxy publie des ports. Les autres services restent sur un réseau Docker privé.
