@@ -48,6 +48,25 @@ Pour arrêter :
 docker compose down
 ```
 
+## Tester la PWA sur téléphone
+
+1. Sur le PC, dans `web/`, lancer `npm ci`, puis `npm run build` et
+   `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort`.
+2. Sur Android, activer le débogage USB et connecter le téléphone au PC.
+   Autoriser ce PC, puis lancer `adb reverse tcp:4173 tcp:4173` avec les outils Android.
+3. Dans Chrome sur le téléphone, ouvrir <http://localhost:4173>. Ce tunnel USB permet
+   de tester la version compilée sur localhost sans certificat à installer.
+4. Vérifier que 141 (SAMU) et 15 (Protection civile) sont visibles sans défilement.
+   Toucher chaque lien et vérifier le numéro proposé sans lancer d'appel.
+5. Dans le menu de Chrome, installer l'application puis l'ouvrir depuis son icône.
+   Fermer l'application, débrancher le câble, couper le Wi-Fi et les données mobiles,
+   puis la rouvrir. Les deux numéros doivent rester visibles.
+6. Après le test, désactiver le débogage USB.
+
+Pour tester le sens de lecture, remplacer temporairement `lang="fr"` dans
+`web/index.html` par `lang="ar"` ou `lang="ary"` avant la compilation.
+Le texte reste en français et les chiffres se lisent de gauche à droite.
+
 ## Lancer le test
 
 Avec Python 3.11 ou plus récent. Sous Windows (PowerShell) :
