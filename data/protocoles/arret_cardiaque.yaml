@@ -1,0 +1,13 @@
+# Fiche : arrêt cardiaque
+# TODO(Hiba) : recopier les consignes depuis les sources officielles
+# (recommandations ERC 2025, guides Croix-Rouge et Croissant-Rouge),
+# puis faire relire par un professionnel de santé.
+# Ne rien rédiger, résumer ni traduire avec un modèle de langage.
+identifiant: arret_cardiaque
+scenario: arret_cardiaque
+source: a_renseigner
+version: "0.1"
+langue: fr
+statut_validation: non_validee
+validateur: a_nommer
+etapes: []
