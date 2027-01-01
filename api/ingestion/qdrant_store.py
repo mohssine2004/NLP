@@ -68,6 +68,7 @@ def _payload(sheet: Sheet, step: Step, position: int, validateur: str) -> dict[s
         "position": position,
         # Le texte est stocké sans aucune modification.
         "text": step.text,
+        "question": step.question,
         # JSON pour conserver les cibles null des fins de parcours.
         "next": json.dumps(step.next, ensure_ascii=False),
     }
@@ -234,7 +235,12 @@ class QdrantSheetStore:
             language=payloads[0]["language"],
             status=payloads[0]["status"],
             steps=[
-                Step(id=p["step_id"], text=p["text"], next=json.loads(p["next"]))
+                Step(
+                    id=p["step_id"],
+                    text=p["text"],
+                    next=json.loads(p["next"]),
+                    question=p.get("question"),
+                )
                 for p in payloads
             ],
         )

@@ -26,6 +26,7 @@ validateur: validateur de test
 etapes:
   - identifiant: etape_1
     texte: "texte de test 1"
+    question: "question de test ?"
     reponses:
       oui: etape_2
       non: etape_3

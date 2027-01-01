@@ -57,7 +57,7 @@ class ChatService:
             session_id=session_id, emergency_numbers=EMERGENCY_NUMBERS, **result["reply"]
         )
         saved = {key: result[key] for key in SESSION_FIELDS if key in result}
-        text = " ".join(filter(None, (response.alert, response.text)))
+        text = " ".join(filter(None, (response.alert, response.text, response.question)))
         self._save(session_id, saved, (text, response.language))
         journal.record(
             session_id,

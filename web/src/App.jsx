@@ -141,6 +141,9 @@ export default function App() {
           {reply && (
             <div lang={reply.language} dir={direction(reply.language)}>
               {reply.kind !== "instruction" && <p>{reply.text}</p>}
+              {step?.question && (
+                <p className="question" lang={step.language} dir={direction(step.language)}>{step.question}</p>
+              )}
               <div className="choices">
                 {reply.choices.map(({ id, label }) => (
                   <button key={id} disabled={pending} onClick={() => send({ choice_id: id }, label)}>

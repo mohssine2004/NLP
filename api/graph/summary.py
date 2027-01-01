@@ -30,6 +30,7 @@ def build_summary(session: dict, language: Language) -> SummaryResponse:
                 time=a["time"],
                 situation=button_text(a["scenario"], language),
                 text=a["text"],
+                question=a["question"],
                 language=a["language"],
                 sheet_id=a["sheet_id"],
                 sheet_version=a["sheet_version"],

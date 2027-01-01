@@ -149,6 +149,7 @@ def build_graph(store: SheetStore, classifier: Classifier):
             "language": sheet.language,
             "step_id": step.id,
             "text": step.text,
+            "question": step.question,
             "answer": label,
             "time": _now(),
         }
@@ -181,6 +182,7 @@ def build_graph(store: SheetStore, classifier: Classifier):
             "kind": "instruction",
             "language": sheet.language,
             "text": step.text,
+            "question": step.question,
             "source": {
                 "sheet_id": sheet.id,
                 "sheet_version": sheet.version,

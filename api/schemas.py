@@ -80,6 +80,7 @@ class SummaryStep(BaseModel):
     time: datetime
     situation: str
     text: str
+    question: str | None
     language: Language
     sheet_id: str
     sheet_version: str
@@ -126,6 +127,9 @@ class ChatResponse(BaseModel):
     language: Language
     alert: str | None = Field(default=None, description="Présent au premier message, à afficher en premier.")
     text: str
+    question: str | None = Field(
+        default=None, description="Question de la fiche, à afficher au-dessus des boutons."
+    )
     source: SheetSource | None = None
     choices: list[Choice] = Field(default_factory=list)
     emergency_numbers: list[EmergencyNumber]
