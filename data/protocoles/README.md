@@ -27,7 +27,37 @@ Un fichier `<identifiant>.yaml` par scénario :
 | `langue` | `fr`, `ar` ou `ary` (darija marocaine) |
 | `statut_validation` | `non_validee`, `en_relecture` ou `validee` |
 | `validateur` | Nom du professionnel de santé ayant relu la fiche |
-| `etapes` | Liste des étapes ; vide tant que le découpage n'est pas fait (T11) |
+| `etapes` | Liste des étapes (voir ci-dessous) |
+
+## Format des étapes
+
+Chaque étape devient un `Step` de `api/graph/sheets.py` : `identifiant` devient
+`id`, `texte` devient `text` et `reponses` devient `next`.
+
+```yaml
+etapes:
+  - identifiant: etape_1
+    texte: "texte de test"
+    reponses:
+      oui: etape_2
+      non: etape_3
+  - identifiant: etape_2
+    texte: "texte de test"
+    reponses:
+      suite: etape_3
+  - identifiant: etape_3
+    texte: "texte de test"
+    reponses:
+      suite: null
+```
+
+- Les réponses permises sont celles de `api/labels.py` (`oui`, `non`, `respire`,
+  `ne_respire_pas`, `saigne`) plus `suite`.
+- La cible est l'identifiant d'une étape de la même fiche, ou `null` pour terminer.
+- `texte` est recopié mot pour mot : ne jamais le corriger ni le reformuler.
+- Mettre `texte` et `version` entre guillemets : YAML lit `0.1` ou `non` sans
+  guillemets comme un autre type.
+- Une fiche dont `etapes` est vide est ignorée par l'ingestion, avec un message.
 
 ## Règles
 
@@ -37,4 +67,5 @@ Un fichier `<identifiant>.yaml` par scénario :
   public, il faut vérifier les droits de réutilisation avant d'ajouter une
   source.
 - `tests/test_fiches.py` vérifie les champs, l'unicité des identifiants, les
-  langues et les statuts autorisés.
+  langues et les statuts autorisés. La conversion vers `Sheet` est dans
+  `api/ingestion/fiches.py` et les tests d'ingestion dans `tests/test_ingestion.py`.
