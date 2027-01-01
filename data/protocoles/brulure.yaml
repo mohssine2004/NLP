@@ -1,13 +1,35 @@
 # Fiche : brûlure
-# TODO(Hiba) : recopier les consignes depuis les sources officielles
-# (recommandations ERC 2025, guides Croix-Rouge et Croissant-Rouge),
-# puis faire relire par un professionnel de santé.
-# Ne rien rédiger, résumer ni traduire avec un modèle de langage.
+# Source : Références techniques nationales PSC, juillet 2026,
+# fiche [02PR07 / 07-2026], pages 45-46.
+# À faire relire par un professionnel de santé avant validation.
 identifiant: brulure
 scenario: brulure
-source: a_renseigner
-version: "0.1"
+source: "Références techniques nationales PSC, 07-2026, fiche 02PR07, pages 45-46"
+version: "07-2026"
 langue: fr
 statut_validation: non_validee
 validateur: a_nommer
-etapes: []
+etapes:
+  - identifiant: br_01
+    texte: "En présence d'une brûlure thermique • refroidir1 immédiatement la surface brûlée tout en retirant les vêtements2, et les bijoux3. • adapter la conduite à tenir selon la gravité de la brûlure :"
+    reponses:
+      suite: br_02
+  # « oui » = la brûlure est grave ; « non » = la brûlure est simple.
+  # Le choix se fait à l'aide des critères cités dans le texte de br_02.
+  - identifiant: br_02
+    texte: "La brûlure est une lésion de la peau, des voies aériennes ou digestives. Elle est qualifiée de : • brûlure simple, lorsqu'il s'agit de rougeurs de la peau chez l'adulte ou d'une cloque dont la surface est inférieure à celle de la moitié de la paume de la main de la victime ; • brûlure grave, dès lors que l'on est en présence : • d'une ou plusieurs cloques dont la surface totale est supérieure à celle de la moitié de la paume de la main de la victime ; • d'une destruction plus profonde (aspect blanchâtre ou noirâtre parfois indolore) associée souvent à des cloques et à une rougeur plus ou moins étendue ; • d'un aspect circulaire (qui fait le tour du cou ou d'un membre) ; • d'une brûlure dont la localisation est sur le visage ou le cou, les mains, les articulations ou au voisinage des orifices naturels ; • d'une rougeur étendue (un coup de soleil généralisé par exemple) de la peau chez l'enfant ; • d'une brûlure d'origine chimique, électrique ou radiologique."
+    reponses:
+      oui: br_03
+      non: br_04
+  - identifiant: br_03
+    texte: "Si la brûlure est grave • dès le début de l'arrosage, faire alerter ou alerter les secours et appliquer les consignes ; • poursuivre le refroidissement, selon les consignes données ; • après refroidissement, installer la victime en position d'attente, confortablement1 et sans délai : • allongée confortablement ; • assise en cas de gêne respiratoire. • laisser si possible la partie brûlée visible ; • protéger la victime de la chaleur, du froid ou des intempéries ; • surveiller en permanence la victime et lui parler régulièrement ; • en cas d'aggravation, alerter de nouveau les secours et pratiquer les gestes qui s'imposent. Aucun produit ne doit être appliqué sur une brûlure grave sans avis médical."
+    reponses:
+      suite: br_05
+  - identifiant: br_04
+    texte: "Si la brûlure est simple • poursuivre le refroidissement jusqu'à disparition de la douleur ; • ne jamais percer les cloques ; • protéger la brûlure par un pansement stérile ou un film plastique non adhésif2 ; • conseiller à la victime de consulter un médecin : • si elle n'est pas à jour de sa vaccination antitétanique ; • s'il s'agit d'un enfant ou d'un nourrisson ; • si des signes d'une infection3 apparaissent dans les jours qui suivent."
+    reponses:
+      suite: br_05
+  - identifiant: br_05
+    texte: "En présence d'une brûlure électrique • appliquer la conduite à tenir face à une brûlure thermique grave, en adaptant comme suit : • ne jamais toucher la victime avant la suppression du risque électrique ; • arroser les zones visiblement brûlées à l'eau courante tempérée ; En présence d'une brûlure par produit chimique ou interne par inhalation4 • se protéger pour éviter tout contact avec l'origine de la brûlure ; • demander à la victime de se rincer immédiatement et abondamment à l'eau courante tempérée : • en cas de projection sur les vêtements ou la peau : rincer5 l'ensemble du corps de la victime et ôter sous l'eau ses vêtements imbibés de produit ; • en cas de projection dans l'œil : rincer5 l'œil atteint et faire retirer les lentilles de contact pendant le rinçage ; • en cas d'ingestion : ne jamais faire vomir ou boire, et conserver les informations6 du produit ; • en cas d'inhalation7 : en présence de difficultés respiratoires, placer la victime en position assise ; • faire alerter ou alerter les secours et appliquer les consignes ; • protéger la victime de la chaleur, du froid ou des intempéries ; • surveiller en permanence la victime et lui parler régulièrement ; • en cas d'aggravation, alerter de nouveau les secours et pratiquer les gestes qui s'imposent. • se laver les mains après avoir réalisé les gestes de secours."
+    reponses:
+      suite: null

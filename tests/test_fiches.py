@@ -121,6 +121,12 @@ def parcours(sheet):
             chemins.append((cible, historique | {cible}))
 
 
+def test_parcours_des_fiches_remplies():
+    """Chaque fiche avec des étapes : toutes accessibles, toutes les branches finissent."""
+    for fiche in charger_fiches(PROTOCOLES):
+        parcours(fiche.sheet)
+
+
 def test_parcours_complet_atteint_une_fin(tmp_path):
     ecrire_fiche_test(tmp_path, [
         {"id": "etape_1", "next": {"oui": "etape_2", "non": "etape_3"}},

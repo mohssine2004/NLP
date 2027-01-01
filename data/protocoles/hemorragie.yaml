@@ -1,13 +1,32 @@
 # Fiche : hémorragie externe
-# TODO(Hiba) : recopier les consignes depuis les sources officielles
-# (recommandations ERC 2025, guides Croix-Rouge et Croissant-Rouge),
-# puis faire relire par un professionnel de santé.
-# Ne rien rédiger, résumer ni traduire avec un modèle de langage.
+# Source : Références techniques nationales PSC, juillet 2026,
+# fiche [02PR01 / 07-2026], pages 15-19 (conduite à tenir pp. 15-16).
+# À faire relire par un professionnel de santé avant validation.
 identifiant: hemorragie
 scenario: hemorragie
-source: a_renseigner
-version: "0.1"
+source: "Références techniques nationales PSC, 07-2026, fiche 02PR01, pages 15-19"
+version: "07-2026"
 langue: fr
 statut_validation: non_validee
 validateur: a_nommer
-etapes: []
+etapes:
+  - identifiant: he_01
+    texte: "Conduite à tenir • constater l'hémorragie, si nécessaire en écartant les vêtements ; • arrêter immédiatement l'hémorragie : • en demandant à la victime de comprimer immédiatement l'endroit qui saigne ; • ou à défaut, le faire1 à sa place ;"
+    reponses:
+      suite: he_02
+  - identifiant: he_02
+    texte: "• maintenir la compression (par la victime ou le secouriste) ; • allonger confortablement la victime, par exemple sur un lit, un canapé ou à défaut sur le sol2 ; • faire alerter ou alerter les secours et appliquer leurs consignes ; • mettre en place : • un pansement compressif si l'hémorragie est contrôlée manuellement et pour se libérer ; • un garrot si la compression d'une hémorragie d'un membre est inefficace3 ou impossible4."
+    reponses:
+      suite: he_03
+  - identifiant: he_03
+    texte: "• rassurer la victime, en lui parlant régulièrement et en lui expliquant ce qui se passe ; • réchauffer la victime, car l'hypothermie aggrave l'état de la victime ; • protéger la victime contre le froid, les intempéries ; • surveiller attentivement : • l'efficacité des gestes réalisés ; • l'apparition de signes d'aggravation, notamment : sueurs abondantes, sensation de froid, pâleur intense, perte de connaissance ; • en cas d'aggravation, alerter de nouveau les secours et pratiquer les gestes qui s'imposent."
+    reponses:
+      suite: he_04
+  - identifiant: he_04
+    texte: "Conduites à tenir particulières La victime saigne du nez • l'asseoir, tête penchée en avant (ne jamais l'allonger) ; • lui demander de se moucher vigoureusement ; • lui demander de comprimer les deux narines avec les doigts, durant 10 minutes sans relâcher ; • demander un avis médical si : • le saignement ne s'arrête pas ou se reproduit ; • le saignement survient après une chute ou un coup ; • la victime prend des médicaments, en particulier ceux qui augmentent les saignements."
+    reponses:
+      suite: he_05
+  - identifiant: he_05
+    texte: "La victime perd du sang par un orifice1 naturel • Si la victime vomit ou crache du sang2 , installer la victime dans la position : • où elle se sent le mieux si elle est consciente ; • allongée, sur le côté, en position stable si elle a perdu connaissance. • Dans les autres cas, allonger la victime ; • protéger la victime de la chaleur, du froid ou des intempéries ; • faire alerter ou alerter les secours et appliquer les consignes ; • surveiller en permanence la victime et lui parler régulièrement ; • En cas d'aggravation, alerter de nouveau les secours et pratiquer les gestes qui s'imposent. En cas de contact du secouriste avec le sang de la victime • Ne rien porter à la bouche (mains, objets, nourritures, etc.), au nez ou aux yeux ; • retirer les vêtements souillés de sang le plus tôt possible après la fin de l'action de secours ; • se laver les mains ou toute zone souillée par le sang de la victime, appliquer éventuellement un gel hydroalcoolique ; • demander un avis médical, sans délai si le secouriste : • présente une plaie, même minime, ayant été souillée ; • a subi une projection sur le visage."
+    reponses:
+      suite: null

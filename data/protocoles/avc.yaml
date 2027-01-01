@@ -1,13 +1,23 @@
-# Fiche : AVC
-# TODO(Hiba) : recopier les consignes depuis les sources officielles
-# (recommandations ERC 2025, guides Croix-Rouge et Croissant-Rouge),
-# puis faire relire par un professionnel de santé.
-# Ne rien rédiger, résumer ni traduire avec un modèle de langage.
+# Fiche : AVC (accident vasculaire cérébral)
+# Source : Références techniques nationales PSE, juillet 2026,
+# fiche [06PR03 / 07-2026], page 189.
+# ATTENTION : fiche réservée à l'examen du professionnel de santé.
+# Vocabulaire de secouriste (« 4ème regard », « bilan », « avis médical »,
+# « glycémie capillaire ») : applicabilité au grand public à confirmer.
+# Renvoi vers la fiche « malaise » (PSE 06PR01, p. 177) à gérer dans l'arbre.
 identifiant: avc
 scenario: avc
-source: a_renseigner
-version: "0.1"
+source: "Références techniques nationales PSE, 07-2026, fiche 06PR03, page 189"
+version: "07-2026"
 langue: fr
 statut_validation: non_validee
 validateur: a_nommer
-etapes: []
+etapes:
+  - identifiant: av_01
+    texte: "La victime est consciente et présente des signes d'AVC ou d'AIT • appliquer la conduite à tenir devant une victime qui présente un malaise ; • adapter le conduite à tenir avec : • installer la victime : • en position strictement horizontale à plat ; • ou en position latérale de sécurité1 si elle présente des nausées et des vomissements ;"
+    reponses:
+      suite: av_02
+  - identifiant: av_02
+    texte: "• lors du 4ème regard : • réaliser une mesure de la glycémie capillaire ; • rechercher les éléments spécifiques de l'AVC, les signes, les facteurs de risque et antécédents particuliers ou nécessaires à la prise en charge. • transmettre le bilan pour obtenir un avis médical2 et respecter les consignes ; • poursuivre le bilan et surveiller attentivement : • l'évolution des signes d'AVC, • la conscience, • la respiration. Transport • maintenir la victime dans la position initiale pendant son transport."
+    reponses:
+      suite: null
