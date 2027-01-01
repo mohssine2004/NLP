@@ -11,8 +11,25 @@ from labels import ANSWERS, CONTINUE, SCENARIOS
 from schemas import Language
 
 
+LINK = "fiche:"
+
+
+def parse_link(target: str | None) -> tuple[str, str | None] | None:
+    """Lit un renvoi « fiche:scenario » ou « fiche:scenario/etape ». None si ce n'en est pas un."""
+    if target is None or not target.startswith(LINK):
+        return None
+    scenario, slash, step_id = target.removeprefix(LINK).partition("/")
+    if scenario not in SCENARIOS or (slash and not step_id):
+        raise ValueError(f"Renvoi invalide : {target}")
+    return scenario, step_id or None
+
+
 class Step(BaseModel):
-    """Étape d'une fiche. `next` associe une réponse à l'étape suivante, ou à None pour la fin."""
+    """Étape d'une fiche.
+
+    `next` associe une réponse à l'étape suivante, à un renvoi vers une autre fiche, ou à None
+    pour la fin.
+    """
 
     id: str
     text: str = Field(min_length=1)
@@ -39,7 +56,11 @@ class Sheet(BaseModel):
             for answer, target in step.next.items():
                 if answer != CONTINUE and answer not in ANSWERS:
                     raise ValueError(f"Réponse inconnue dans {step.id} : {answer}")
-                if target is not None and target not in ids:
+                link = parse_link(target)
+                if link:
+                    if link[0] == self.scenario:
+                        raise ValueError(f"Renvoi vers la même fiche dans {step.id} : {target}")
+                elif target is not None and target not in ids:
                     raise ValueError(f"Étape inconnue dans {step.id} : {target}")
         return self
 
@@ -66,6 +87,9 @@ class FakeSheetStore:
         def text(number: int) -> str:
             return f"[FICTIF] Texte de test, étape {number} ({scenario})."
 
+        first = {"oui": "etape_2", "non": "etape_3"}
+        if scenario == "inconscience":  # un renvoi, pour tester le changement de fiche
+            first["ne_respire_pas"] = "fiche:arret_cardiaque/etape_2"
         return Sheet(
             id=f"factice_{scenario}",
             scenario=scenario,
@@ -74,7 +98,7 @@ class FakeSheetStore:
             language="fr",
             status="validee",
             steps=[
-                Step(id="etape_1", text=text(1), next={"oui": "etape_2", "non": "etape_3"}),
+                Step(id="etape_1", text=text(1), next=first),
                 Step(id="etape_2", text=text(2), next={CONTINUE: "etape_3"}),
                 Step(id="etape_3", text=text(3), next={CONTINUE: None}),
             ],

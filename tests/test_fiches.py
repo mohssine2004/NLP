@@ -103,7 +103,7 @@ def parcours(sheet):
         if etape.id in vus:
             continue
         vus.add(etape.id)
-        pile.extend(cible for cible in etape.next.values() if cible is not None)
+        pile.extend(cible for cible in etape.next.values() if cible in par_id)
     inaccessibles = set(par_id) - vus
     assert not inaccessibles, f"étapes inaccessibles : {inaccessibles}"
 
@@ -112,10 +112,8 @@ def parcours(sheet):
     while chemins:
         etape_id, historique = chemins.pop()
         cibles = par_id[etape_id].next.values()
-        if all(cible is None for cible in cibles):
-            continue
         for cible in cibles:
-            if cible is None:
+            if cible not in par_id:  # fin, ou renvoi vers une autre fiche
                 continue
             assert cible not in historique, f"boucle detectee a {cible}"
             chemins.append((cible, historique | {cible}))
