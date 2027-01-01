@@ -49,7 +49,7 @@ export default function App() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...input, language, session_id: reply?.session_id }),
+        body: JSON.stringify({ ...input, language, session_id: reply?.session_id, step_id: step?.source.step_id }),
         signal: controller.signal,
       });
       if (!response.ok) throw new Error();

@@ -106,11 +106,14 @@ def build_graph(store: SheetStore, classifier: Classifier):
         label = read_label(state, [*step.next, OTHER_SITUATION])
         if label not in step.next:
             return {"sheet": sheet, "label": label}
+        answers = state.get("answers", [])
+        if answers and answers[-1][0] == step.id:  # même étape renvoyée : sa réponse est remplacée
+            answers = answers[:-1]
         return {
             "sheet": sheet,
             "label": label,
             "step_id": step.next[label],
-            "answers": [*state.get("answers", []), (step.id, label)],
+            "answers": [*answers, (step.id, label)],
         }
 
     def show_step(state: State) -> State:
@@ -140,8 +143,9 @@ def build_graph(store: SheetStore, classifier: Classifier):
         return {"scenario": None, "step_id": None, "reply": state.get("reply", {}) | reply}
 
     def finish(state: State) -> State:
+        # Le scénario est gardé : si cette réponse se perd, le même choix redonne la fin.
         choices = _choices([OTHER_SITUATION])
-        return {"scenario": None, "step_id": None, "reply": {"kind": "end", "text": texts.END, "choices": choices}}
+        return {"step_id": None, "reply": {"kind": "end", "text": texts.END, "choices": choices}}
 
     # Transitions
 
