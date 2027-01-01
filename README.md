@@ -23,7 +23,7 @@ Professeur : Khalid AMECHNOUE
 ## Lancer le projet
 
 Prérequis : Docker avec Docker Compose, et environ 10 Go d'espace disque libre (l'image Ollama est
-volumineuse). Aucun GPU n'est nécessaire.
+volumineuse), plus 3,1 Go pour les modèles. Aucun GPU n'est nécessaire.
 
 ```bash
 docker compose up --build
@@ -40,11 +40,15 @@ première visite. Avec `curl`, ajouter l'option `-k`.
 Si les ports 80 ou 443 sont déjà pris, copier `.env.example` vers `.env` et modifier `HTTP_PORT` et
 `HTTPS_PORT`.
 
-Aucun modèle n'est téléchargé au démarrage. Pour l'embedding des fiches :
+Aucun modèle n'est téléchargé au démarrage. Pour installer `qwen2.5:3b` (choix d'une étiquette) et
+`bge-m3` (recherche des fiches) :
 
 ```bash
+docker compose exec ollama ollama pull qwen2.5:3b
 docker compose exec ollama ollama pull bge-m3
 ```
+
+Tailles, temps mesurés et limites : [`docs/modeles.md`](docs/modeles.md).
 
 ## Ingérer les fiches dans Qdrant
 
