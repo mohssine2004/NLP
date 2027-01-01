@@ -52,7 +52,7 @@ def test_each_scenario_runs_from_alert_to_end(scenario):
     chat = service()
 
     first = send(chat, message="x")
-    assert first.alert == texts.ALERT
+    assert first.alert == texts.ALERT["fr"]
     assert first.kind == "question" and ids(first) == list(SCENARIOS)
 
     step = send(chat, first.session_id, choice_id=scenario)
@@ -118,7 +118,7 @@ def test_answer_selects_the_branch():
 def test_step_text_is_exact():
     response = send(service(), choice_id="avc")
 
-    assert response.alert == texts.ALERT
+    assert response.alert == texts.ALERT["fr"]
     assert response.text == FakeSheetStore().get("avc", "fr").steps[0].text
 
 
@@ -129,7 +129,7 @@ def test_classifier_label_needs_a_confirmation():
     for _ in range(2):  # répéter le message ne lance pas non plus le scénario
         response = send(chat, session, message="x")
         assert response.kind == "question" and response.source is None
-        assert response.text == texts.CONFIRM_SCENARIO.format(scenario="Brûlure")
+        assert response.text == texts.CONFIRM_SCENARIO["fr"].format(scenario="Brûlure")
         assert ids(response) == ["brulure", "autre_situation"]
 
     assert ids(send(chat, session, choice_id="autre_situation")) == list(SCENARIOS)
@@ -140,14 +140,14 @@ def test_classifier_label_needs_a_confirmation():
 def test_first_message_gives_alert_and_confirmation(scenario):
     response = send(service(classifier=FixedClassifier(scenario)), message="x")
 
-    assert response.alert == texts.ALERT and ids(response) == [scenario, "autre_situation"]
+    assert response.alert == texts.ALERT["fr"] and ids(response) == [scenario, "autre_situation"]
 
 
 @pytest.mark.parametrize("output", ["texte inventé par le modèle", "suite", "oui", None])
 def test_unexpected_model_output_is_never_shown(output):
     response = send(service(classifier=FixedClassifier(output)), message="x")
 
-    assert response.kind == "question" and response.text == texts.ASK_SCENARIO
+    assert response.kind == "question" and response.text == texts.ASK_SCENARIO["fr"]
 
 
 def test_model_cannot_skip_a_step():
@@ -184,7 +184,7 @@ def test_other_situation_restarts_the_choice():
 def test_out_of_scope():
     response = send(service(classifier=FixedClassifier("hors_perimetre")), message="x")
 
-    assert response.kind == "out_of_scope" and response.alert == texts.ALERT
+    assert response.kind == "out_of_scope" and response.alert == texts.ALERT["fr"]
 
 
 def test_emergency_numbers_survive_failures(caplog):
@@ -194,7 +194,7 @@ def test_emergency_numbers_survive_failures(caplog):
 
     for store in (Broken(), EmptySheetStore()):
         response = send(service(store=store), choice_id="avc")
-        assert response.kind == "unavailable" and response.alert == texts.ALERT
+        assert response.kind == "unavailable" and response.alert == texts.ALERT["fr"]
         assert [n.number for n in response.emergency_numbers] == ["141", "15"]
 
 
@@ -248,5 +248,5 @@ def test_chat_route():
 
     response = client.post("/chat", json={"message": "x"})
     assert response.status_code == 200
-    assert response.json()["alert"] == texts.ALERT
+    assert response.json()["alert"] == texts.ALERT["fr"]
     assert client.post("/chat", json={}).status_code == 422

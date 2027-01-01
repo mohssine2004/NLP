@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { TEXTS, direction } from "./i18n.js";
+import { useMicrophone, useSpeaker } from "./voice.js";
 
 const EMERGENCY_NUMBERS = [
   { number: "141", service: "SAMU" },
   { number: "15", service: "Protection civile" },
 ];
-
-function direction(language) {
-  return language === "fr" ? "ltr" : "rtl";
-}
 
 export default function App() {
   const [language, setLanguage] = useState("fr");
@@ -18,7 +16,19 @@ export default function App() {
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState(null);
   const [offline, setOffline] = useState(!navigator.onLine);
+  const [readAloud, setReadAloud] = useState(true);
+  const [voiceNote, setVoiceNote] = useState(null);
   const result = useRef(null);
+  const field = useRef(null);
+  const t = TEXTS[language];
+
+  const speaker = useSpeaker(setVoiceNote);
+  const microphone = useMicrophone({ language, onText: receiveSpeech, onProblem: setVoiceNote });
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = direction(language);
+  }, [language]);
 
   useEffect(() => {
     const update = () => setOffline(!navigator.onLine);
@@ -39,8 +49,23 @@ export default function App() {
     wasPending.current = pending;
   }, [pending]);
 
+  // Pendant une étape, une réponse mal transcrite ferait avancer vers la mauvaise consigne : le
+  // témoin vérifie le texte. Sinon il est envoyé, et l'API demande de confirmer la situation.
+  function receiveSpeech(text) {
+    if (step) {
+      setDraft(text);
+      setVoiceNote("check");
+      field.current.focus();
+    } else {
+      send({ message: text }, text);
+    }
+  }
+
   async function send(input, label) {
     if (pending) return;
+    microphone.cancel();
+    speaker.stop();
+    setVoiceNote(null);
     setPending(true);
     setFailure(null);
     const controller = new AbortController();
@@ -66,6 +91,7 @@ export default function App() {
       setReply(data);
       setSent(label);
       if (input.message) setDraft("");
+      if (readAloud) speaker.play(data.session_id);
     } catch {
       setFailure({ input, label, timeout: controller.signal.aborted });
     } finally {
@@ -76,7 +102,7 @@ export default function App() {
 
   return (
     <>
-      <header aria-label="Numéros d’urgence">
+      <header aria-label={t.numbers}>
         {EMERGENCY_NUMBERS.map(({ number, service }) => (
           <a key={number} href={`tel:${number}`}>
             <strong dir="ltr">{number}</strong>
@@ -85,20 +111,20 @@ export default function App() {
         ))}
       </header>
       <main>
-        <h1>Premiers secours</h1>
-        <p className="notice">Démonstration · Ne pas utiliser en situation réelle.</p>
+        <h1>{t.title}</h1>
+        <p className="notice">{t.notice}</p>
         <p role="status">
-          {offline ? "Hors ligne. Les numéros restent accessibles." : pending && "Envoi en cours…"}
+          {offline ? t.offline : pending && t.sending}
         </p>
-        <section ref={result} tabIndex={-1} aria-label="Conversation" aria-live="polite">
+        <section ref={result} tabIndex={-1} aria-label={t.conversation} aria-live="polite">
           {reply?.alert && <p className="alert" lang={reply.language} dir={direction(reply.language)}>{reply.alert}</p>}
           {failure && (
             <div className="alert">
-              <p>{failure.timeout ? "Aucune réponse après 10 secondes." : "Envoi impossible. Vérifiez votre connexion ou réessayez plus tard."}</p>
-              <button onClick={() => send(failure.input, failure.label)}>Réessayer</button>
+              <p>{failure.timeout ? t.timeout : t.failure}</p>
+              <button onClick={() => send(failure.input, failure.label)}>{t.retry}</button>
             </div>
           )}
-          {sent && <p className="sent">Vous · <bdi>{sent}</bdi></p>}
+          {sent && <p className="sent">{t.you} · <bdi>{sent}</bdi></p>}
           {step && (
             <article>
               <p lang={step.language} dir={direction(step.language)}>{step.text}</p>
@@ -117,29 +143,60 @@ export default function App() {
               </div>
             </div>
           )}
+          {reply && (
+            <button className="secondary" disabled={pending} onClick={() => {
+              setVoiceNote(null);
+              speaker.play(reply.session_id);
+            }}>{t.listen}</button>
+          )}
         </section>
         <form onSubmit={(event) => {
           event.preventDefault();
           if (draft.trim()) send({ message: draft }, draft);
         }}>
-          {/* TODO : faire traduire l’interface par une personne. */}
-          <label>Langue
+          {microphone.supported && (
+            <button type="button" className={microphone.state === "recording" ? "recording" : ""}
+              disabled={pending || microphone.state === "transcribing"} onClick={() => {
+                if (microphone.state === "recording") {
+                  microphone.stop();
+                } else {
+                  speaker.stop();
+                  setVoiceNote(null);
+                  microphone.start();
+                }
+              }}>
+              {microphone.state === "recording" ? t.stop : t.speak}
+            </button>
+          )}
+          <p role="status" className="voice">
+            {microphone.state === "recording" ? t.listening
+              : microphone.state === "transcribing" ? t.transcribing : voiceNote && t[voiceNote]}
+          </p>
+          <label>{t.language}
             <select value={language} disabled={pending} onChange={(event) => {
+              microphone.cancel();
+              setVoiceNote(null);
               setLanguage(event.target.value);
               setFailure(null);
             }}>
               <option value="fr">Français</option>
-              <option value="ar">Arabe</option>
-              <option value="ary">Darija</option>
+              <option value="ar">العربية</option>
+              <option value="ary">الدارجة</option>
             </select>
           </label>
-          <label htmlFor="message">Décrivez la situation</label>
-          <input id="message" dir="auto" maxLength={1000} required value={draft}
+          <label htmlFor="message">{t.describe}</label>
+          <input id="message" ref={field} dir="auto" maxLength={1000} required value={draft}
             disabled={pending} onChange={(event) => {
               setDraft(event.target.value);
               setFailure(null);
             }} />
-          <button disabled={pending || !draft.trim()}>Envoyer</button>
+          <button disabled={pending || !draft.trim()}>{t.send}</button>
+          <label>{t.readAloud}
+            <input type="checkbox" checked={readAloud} onChange={(event) => {
+              setReadAloud(event.target.checked);
+              if (!event.target.checked) speaker.stop();
+            }} />
+          </label>
         </form>
       </main>
     </>

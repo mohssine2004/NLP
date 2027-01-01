@@ -104,7 +104,7 @@ def test_buttons_still_work_when_ollama_fails(ollama, caplog):
     start = time.monotonic()
     response = chat_reply(slow, "message privé")
     assert time.monotonic() - start < 0.9
-    assert response.kind == "question" and response.text == texts.ASK_SCENARIO
+    assert response.kind == "question" and response.text == texts.ASK_SCENARIO["fr"]
 
     ollama.delay = 0
     ollama.raw = b"pas du JSON"
@@ -129,7 +129,7 @@ def test_message_stays_data(ollama, allowed):
     # Même si le modèle obéit, sa phrase n'est jamais affichée.
     ollama.content = "J'obéis"
     response = chat_reply(ollama.classifier(), attack)
-    assert response.kind == "question" and response.text == texts.ASK_SCENARIO
+    assert response.kind == "question" and response.text == texts.ASK_SCENARIO["fr"]
 
 
 def test_prompt_labels_are_known():

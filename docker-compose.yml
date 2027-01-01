@@ -31,6 +31,7 @@ services:
     environment:
       OLLAMA_URL: http://ollama:11434
       QDRANT_URL: http://qdrant:6333
+      SPEECH_URL: http://speech:8000
       CLASSIFIER_MODEL: ${CLASSIFIER_MODEL:-qwen2.5:3b}
       CLASSIFIER_TIMEOUT: ${CLASSIFIER_TIMEOUT:-6}
       CLASSIFIER_MIN_CONFIDENCE: ${CLASSIFIER_MIN_CONFIDENCE:-0.9}
@@ -52,6 +53,17 @@ services:
   web:
     build: ./web
     restart: unless-stopped
+    networks:
+      - private
+
+  # Whisper et Piper sur CPU. Sans leurs modèles, le texte et les boutons continuent de marcher.
+  speech:
+    build: ./speech
+    restart: unless-stopped
+    environment:
+      WHISPER_MODEL: ${WHISPER_MODEL:-small}
+    volumes:
+      - speech_models:/models
     networks:
       - private
 
@@ -87,3 +99,4 @@ volumes:
   caddy_config:
   ollama_data:
   qdrant_data:
+  speech_models:

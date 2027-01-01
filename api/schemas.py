@@ -43,6 +43,18 @@ class ChatRequest(BaseModel):
         return self
 
 
+class SpeakRequest(BaseModel):
+    """Demande de lecture à voix haute de la dernière réponse d'une session."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    session_id: UUID
+
+
+class TranscribeResponse(BaseModel):
+    text: str = Field(description="Vide si aucune parole n'est entendue.")
+
+
 class Choice(BaseModel):
     """Bouton de réponse proposé au témoin."""
 

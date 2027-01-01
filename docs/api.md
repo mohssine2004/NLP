@@ -91,8 +91,19 @@ Il faut envoyer soit `message`, soit `choice_id`, pas les deux. Tout autre champ
 Une session inconnue ou expirée (2 heures, ou redémarrage de l'API) repart du début avec l'alerte :
 toujours garder le dernier `session_id` reçu.
 
-Les textes fixes sont en français pour le moment, même si une autre langue est demandée : utiliser
-le champ `language` de la réponse pour l'affichage.
+Les textes fixes et les boutons sont dans la langue demandée. Une fiche qui n'existe qu'en français est
+affichée en français, avec ses boutons : utiliser le champ `language` de la réponse pour l'affichage.
+Les versions arabe et darija restent à relire par une personne.
+
+## Voix
+
+| Route | Requête | Réponse |
+| --- | --- | --- |
+| `POST /api/transcribe?language=fr` | Enregistrement audio dans le corps, 4 Mo au plus | `{"text": "..."}`, vide si rien n'est entendu |
+| `POST /api/speak` | `{"session_id": "..."}` | Dernière réponse de la session, en audio WAV |
+
+Erreurs : 422 (audio vide ou illisible), 413 (trop long), 404 (session inconnue) et 503 (voix
+indisponible). Dans tous les cas, `/api/chat` continue de marcher. Détails : [`voix.md`](voix.md).
 
 ## Étiquettes
 
