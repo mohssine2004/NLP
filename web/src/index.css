@@ -1,46 +1,84 @@
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  color: #1a1a1a;
-  background: #ffffff;
+  font: 1.125rem/1.5 system-ui, sans-serif;
+  color: #182e4d;
+  background: #f2f6fa;
+  overflow-wrap: anywhere;
 }
 
-main {
-  max-width: 32rem;
-  margin: 0 auto;
-  padding: 2rem 1rem;
+header, main {
+  max-width: 38rem;
+  margin: auto;
+  padding: 1rem;
 }
 
-h1 {
-  margin: 0;
-  color: #12366f;
-}
-
-ul {
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: grid;
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: 1fr 1fr;
+  gap: .75rem;
+  background: #f2f6fa;
+  box-shadow: 0 1px #c7d4e2;
 }
 
 a {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
-  border-radius: 0.5rem;
-  color: #ffffff;
-  background: #b3261e;
-  font-size: 1.25rem;
+  display: grid;
+  place-items: center;
+  border-radius: .75rem;
+  background: #ac221e;
+  color: white;
   text-decoration: none;
+  padding: .4rem;
+  font-size: .9rem;
+  font-weight: 600;
 }
 
-a:focus-visible {
-  outline: 3px solid #12366f;
-  outline-offset: 3px;
+strong { font-size: 1.75rem; line-height: 1.2; }
+h1 { margin: 0; font-size: 1.65rem; }
+p { margin: .5rem 0; white-space: pre-wrap; }
+.notice, small, .sent { font-size: 1rem; color: #455a74; }
+.sent { max-height: 6rem; overflow: auto; }
+section, button, input, select { scroll-margin-top: 8rem; }
+
+article, form, .alert {
+  padding: 1rem;
+  margin: 1rem 0;
+  background: white;
+  border-radius: .75rem;
+  border: 1px solid #ced9e7;
 }
 
-strong {
-  font-size: 2rem;
+article { border-inline-start: .35rem solid #135799; }
+article p { margin-top: 0; font-weight: 600; }
+.alert { background: #fff2de; color: #713500; border-color: #e0b678; }
+form, .choices { display: grid; gap: .75rem; }
+.choices { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+label { display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
+
+input, select, button {
+  font: inherit;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: .65rem;
+  color: inherit;
+  background: white;
+  border: 1px solid #657b95;
+  border-radius: .55rem;
 }
+
+button {
+  cursor: pointer;
+  background: #12366f;
+  color: white;
+  font-weight: 600;
+  border-color: #12366f;
+}
+
+.choices button { background: white; color: #12366f; }
+button:enabled:hover { background: #205899; color: white; }
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 3px solid #0062b8; outline-offset: 3px; }
