@@ -3,10 +3,11 @@
 Format à valider par l'équipe. Les modèles Pydantic sont dans
 [`api/schemas.py`](../api/schemas.py).
 
-La route est `POST /api/chat`. En attendant T06 et T10 :
+La route est `POST /api/chat`.
 
-- sans classification, tout message libre renvoie une question avec des boutons ;
-- sans fiche validée, le choix d'un scénario renvoie `unavailable`.
+- Un message libre est classé par un modèle local ([`classification.md`](classification.md)). Si le
+  modèle est absent, trop lent ou pas assez sûr, la réponse est une question avec des boutons.
+- Sans fiche validée, le choix d'un scénario renvoie `unavailable`.
 
 Pour développer l'interface avec des fiches factices (textes « [FICTIF] », sans contenu médical),
 mettre `FAKE_SHEETS=true` dans `.env`, puis relancer `docker compose up -d`.
@@ -80,7 +81,9 @@ Il faut envoyer soit `message`, soit `choice_id`, pas les deux. Tout autre champ
 ## Déroulement
 
 1. Au premier message, la réponse contient `alert` et un nouveau `session_id`.
-2. Une question fermée (`question`) demande la situation si elle n'est pas reconnue.
+2. Une question fermée (`question`) demande la situation si elle n'est pas reconnue. Si le modèle en
+   reconnaît une, `question` demande de la confirmer : bouton du scénario ou « Autre situation ».
+   Seul un bouton lance un scénario.
 3. Chaque étape (`instruction`) propose ses réponses dans `choices`, plus « Autre situation ».
 4. Si une réponse n'est pas comprise, `question` redonne les mêmes boutons : garder l'étape affichée.
 5. `end` termine le parcours.

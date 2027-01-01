@@ -1,6 +1,7 @@
 """Arbre de décision fixe avec LangGraph.
 
     premier message -> alerte -> classer_scenario -> une branche par scénario -> afficher_etape
+    scénario reconnu par le modèle -> confirmer_scenario : le témoin confirme avec un bouton
     message suivant -> classer_reponse -> afficher_etape, question_reponse ou fin
 
 Le modèle de langage ne fournit qu'une étiquette. Le graphe choisit la suite et les textes
@@ -86,6 +87,13 @@ def build_graph(store: SheetStore, classifier: Classifier):
         reply = {"kind": "question", "text": texts.ASK_SCENARIO, "choices": _choices(SCENARIOS)}
         return {"scenario": None, "step_id": None, "reply": state.get("reply", {}) | reply}
 
+    def confirm_scenario(state: State) -> State:
+        """Le modèle peut se tromper : seul un bouton lance un scénario."""
+        label = state["label"]
+        text = texts.CONFIRM_SCENARIO.format(scenario=SCENARIOS[label])
+        reply = {"kind": "question", "text": text, "choices": _choices([label, OTHER_SITUATION])}
+        return {"scenario": None, "step_id": None, "reply": state.get("reply", {}) | reply}
+
     def out_of_scope(state: State) -> State:
         reply = {"kind": "out_of_scope", "text": texts.OUT_OF_SCOPE, "choices": _choices(SCENARIOS)}
         return {"reply": state.get("reply", {}) | reply}
@@ -156,7 +164,7 @@ def build_graph(store: SheetStore, classifier: Classifier):
 
     def from_scenario_label(state: State) -> str:
         if state["label"] in SCENARIOS:
-            return state["label"]
+            return state["label"] if state.get("choice_id") else "confirmer_scenario"
         return "hors_perimetre" if state["label"] == OUT_OF_SCOPE else "question_scenario"
 
     def from_sheet(state: State) -> str:
@@ -177,6 +185,7 @@ def build_graph(store: SheetStore, classifier: Classifier):
     graph.add_node("classer_reponse", classify_answer)
     for name, node in {
         "question_scenario": ask_scenario,
+        "confirmer_scenario": confirm_scenario,
         "question_reponse": ask_answer,
         "hors_perimetre": out_of_scope,
         "fiche_indisponible": unavailable,
@@ -192,7 +201,9 @@ def build_graph(store: SheetStore, classifier: Classifier):
     graph.add_conditional_edges(START, from_start, ["alerte", "classer_scenario", "classer_reponse"])
     graph.add_edge("alerte", "classer_scenario")
     graph.add_conditional_edges(
-        "classer_scenario", from_scenario_label, [*SCENARIOS, "hors_perimetre", "question_scenario"]
+        "classer_scenario",
+        from_scenario_label,
+        [*SCENARIOS, "confirmer_scenario", "hors_perimetre", "question_scenario"],
     )
     graph.add_conditional_edges(
         "classer_reponse",

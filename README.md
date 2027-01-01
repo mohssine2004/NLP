@@ -6,8 +6,9 @@ Le modèle de langage sert uniquement à classifier ce que dit l'utilisateur. Le
 restituées mot pour mot depuis des fiches validées, en suivant un arbre de décision fixe (LangGraph).
 Tout est hébergé localement avec Docker Compose, sans service d'IA dans le cloud.
 
-> **État actuel : en développement.** L'arbre de décision fonctionne avec des boutons. La
-> classification, le contenu des fiches, l'ingestion et la voix ne sont pas encore prêts. Cette application ne doit pas être utilisée en situation réelle.
+> **État actuel : en développement.** L'arbre de décision fonctionne avec des boutons et des
+> messages écrits, mais la classification fait encore des erreurs. Le contenu des fiches et la voix
+> ne sont pas encore prêts. Cette application ne doit pas être utilisée en situation réelle.
 
 ## Équipe
 
@@ -48,7 +49,8 @@ docker compose exec ollama ollama pull qwen2.5:3b
 docker compose exec ollama ollama pull bge-m3
 ```
 
-Tailles, temps mesurés et limites : [`docs/modeles.md`](docs/modeles.md).
+Tailles, temps mesurés et limites : [`docs/modeles.md`](docs/modeles.md). Classification des messages
+et taux de réussite : [`docs/classification.md`](docs/classification.md).
 
 ## Ingérer les fiches dans Qdrant
 
@@ -147,7 +149,7 @@ NLP/
 │   ├── labels.py         # étiquettes communes
 │   ├── graph/            # arbre de décision (LangGraph)
 │   ├── ingestion/        # ingestion des fiches dans Qdrant
-│   ├── classification/   # TODO : classification des messages
+│   ├── classification/   # classification des messages (Ollama)
 │   └── guardrails/       # TODO : garde-fous
 ├── web/                  # application React (PWA)
 ├── speech/               # TODO : Whisper et synthèse vocale

@@ -122,10 +122,25 @@ def test_step_text_is_exact():
     assert response.text == FakeSheetStore().get("avc", "fr").steps[0].text
 
 
-def test_classifier_label_starts_scenario():
-    response = send(service(classifier=FixedClassifier("brulure")), message="x")
+def test_classifier_label_needs_a_confirmation():
+    chat = service(classifier=FixedClassifier("brulure"))
 
-    assert response.kind == "instruction" and response.source.sheet_id == "factice_brulure"
+    session = send(chat, message="x").session_id
+    for _ in range(2):  # répéter le message ne lance pas non plus le scénario
+        response = send(chat, session, message="x")
+        assert response.kind == "question" and response.source is None
+        assert response.text == texts.CONFIRM_SCENARIO.format(scenario="Brûlure")
+        assert ids(response) == ["brulure", "autre_situation"]
+
+    assert ids(send(chat, session, choice_id="autre_situation")) == list(SCENARIOS)
+    assert send(chat, session, choice_id="brulure").source.sheet_id == "factice_brulure"
+
+
+@pytest.mark.parametrize("scenario", SCENARIOS)
+def test_first_message_gives_alert_and_confirmation(scenario):
+    response = send(service(classifier=FixedClassifier(scenario)), message="x")
+
+    assert response.alert == texts.ALERT and ids(response) == [scenario, "autre_situation"]
 
 
 @pytest.mark.parametrize("output", ["texte inventé par le modèle", "suite", "oui", None])
