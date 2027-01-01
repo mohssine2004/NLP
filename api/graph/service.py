@@ -8,6 +8,7 @@ from uuid import UUID, uuid4
 from graph.classifier import Classifier
 from graph.sheets import SheetStore
 from graph.tree import SESSION_FIELDS, State, build_graph
+from guardrails import journal
 from schemas import ChatRequest, ChatResponse, EmergencyNumber
 
 EMERGENCY_NUMBERS = [
@@ -27,7 +28,7 @@ class ChatService:
         ttl_seconds: float = 7200,
     ):
         self._graph = build_graph(store, classifier)
-        self._sessions: OrderedDict[UUID, tuple[float, State]] = OrderedDict()
+        self._sessions: OrderedDict[UUID, tuple[float, State, tuple[str, str]]] = OrderedDict()
         self._lock = Lock()
         self._max_sessions = max_sessions
         self._ttl = ttl_seconds
@@ -44,10 +45,26 @@ class ChatService:
             session | {"message": request.message, "choice_id": request.choice_id}
         )
 
-        self._save(session_id, {key: result[key] for key in SESSION_FIELDS if key in result})
-        # Les textes fixes n'existent qu'en français pour le moment.
-        reply = {"language": "fr"} | result["reply"]
-        return ChatResponse(session_id=session_id, emergency_numbers=EMERGENCY_NUMBERS, **reply)
+        response = ChatResponse(
+            session_id=session_id, emergency_numbers=EMERGENCY_NUMBERS, **result["reply"]
+        )
+        saved = {key: result[key] for key in SESSION_FIELDS if key in result}
+        text = " ".join(filter(None, (response.alert, response.text)))
+        self._save(session_id, saved, (text, response.language))
+        journal.record(
+            session_id,
+            button=request.choice_id is not None,
+            before=session["step_id"],
+            state=result,
+            kind=response.kind,
+        )
+        return response
+
+    def last_reply(self, session_id: UUID) -> tuple[str, str] | None:
+        """Texte affiché en dernier et sa langue : le seul texte que l'API peut lire à voix haute."""
+        with self._lock:
+            saved = self._sessions.get(session_id)
+        return saved[2] if saved and time.monotonic() - saved[0] < self._ttl else None
 
     def _load(self, session_id: UUID | None) -> tuple[UUID, State]:
         """Une session absente, inconnue ou expirée repart du début, avec l'alerte."""
@@ -57,10 +74,10 @@ class ChatService:
                 return session_id, dict(saved[1])
         return uuid4(), {"language": "fr"}
 
-    def _save(self, session_id: UUID, session: State) -> None:
+    def _save(self, session_id: UUID, session: State, spoken: tuple[str, str]) -> None:
         now = time.monotonic()
         with self._lock:
-            self._sessions[session_id] = (now, session)
+            self._sessions[session_id] = (now, session, spoken)
             self._sessions.move_to_end(session_id)
             while self._sessions:
                 oldest = next(iter(self._sessions.values()))

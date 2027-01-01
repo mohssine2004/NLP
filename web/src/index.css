@@ -79,6 +79,11 @@ button {
 }
 
 .choices button { background: white; color: #12366f; }
+.secondary { margin-top: .75rem; background: white; color: #12366f; }
+.recording { background: #ac221e; border-color: #ac221e; }
+.voice { margin: 0; }
+.voice:empty { display: none; }
+input[type="checkbox"] { min-height: 0; width: 1.75rem; height: 1.75rem; }
 button:enabled:hover { background: #205899; color: white; }
 button:disabled { opacity: .6; cursor: default; }
 :focus-visible { outline: 3px solid #0062b8; outline-offset: 3px; }

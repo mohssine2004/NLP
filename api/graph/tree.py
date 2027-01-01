@@ -16,11 +16,9 @@ from langgraph.graph import END, START, StateGraph
 from graph import texts
 from graph.classifier import Classifier
 from graph.sheets import Sheet, SheetStore
-from labels import ANSWERS, BUTTONS, OTHER_SITUATION, OUT_OF_SCOPE, SCENARIOS, UNCERTAIN
+from labels import BUTTONS, OTHER_SITUATION, OUT_OF_SCOPE, SCENARIOS, UNCERTAIN, button_text
 
 logger = logging.getLogger(__name__)
-
-LABELS = SCENARIOS | ANSWERS | BUTTONS
 
 
 class State(TypedDict, total=False):
@@ -41,8 +39,19 @@ class State(TypedDict, total=False):
 SESSION_FIELDS = ("language", "alerted", "scenario", "step_id", "answers")
 
 
-def _choices(ids) -> list[dict[str, str]]:
-    return [{"id": id_, "label": LABELS[id_]} for id_ in ids]
+def _choices(ids, language: str) -> list[dict[str, str]]:
+    return [{"id": id_, "label": button_text(id_, language)} for id_ in ids]
+
+
+def _fixed(state: State, kind: str, text: dict[str, str], ids) -> dict[str, Any]:
+    """Réponse avec un texte fixe, dans la langue de la session."""
+    language = state["language"]
+    return {
+        "kind": kind,
+        "language": language,
+        "text": text[language],
+        "choices": _choices(ids, language),
+    }
 
 
 def build_graph(store: SheetStore, classifier: Classifier):
@@ -78,24 +87,24 @@ def build_graph(store: SheetStore, classifier: Classifier):
     # Nœuds
 
     def alert(state: State) -> State:
-        return {"alerted": True, "reply": {"alert": texts.ALERT}}
+        return {"alerted": True, "reply": {"alert": texts.ALERT[state["language"]]}}
 
     def classify_scenario(state: State) -> State:
         return {"label": read_label(state, [*SCENARIOS, OUT_OF_SCOPE])}
 
     def ask_scenario(state: State) -> State:
-        reply = {"kind": "question", "text": texts.ASK_SCENARIO, "choices": _choices(SCENARIOS)}
+        reply = _fixed(state, "question", texts.ASK_SCENARIO, SCENARIOS)
         return {"scenario": None, "step_id": None, "reply": state.get("reply", {}) | reply}
 
     def confirm_scenario(state: State) -> State:
         """Le modèle peut se tromper : seul un bouton lance un scénario."""
         label = state["label"]
-        text = texts.CONFIRM_SCENARIO.format(scenario=SCENARIOS[label])
-        reply = {"kind": "question", "text": text, "choices": _choices([label, OTHER_SITUATION])}
+        reply = _fixed(state, "question", texts.CONFIRM_SCENARIO, [label, OTHER_SITUATION])
+        reply["text"] = reply["text"].format(scenario=button_text(label, state["language"]))
         return {"scenario": None, "step_id": None, "reply": state.get("reply", {}) | reply}
 
     def out_of_scope(state: State) -> State:
-        reply = {"kind": "out_of_scope", "text": texts.OUT_OF_SCOPE, "choices": _choices(SCENARIOS)}
+        reply = _fixed(state, "out_of_scope", texts.OUT_OF_SCOPE, SCENARIOS)
         return {"reply": state.get("reply", {}) | reply}
 
     def start_scenario(scenario: str):
@@ -137,23 +146,23 @@ def build_graph(store: SheetStore, classifier: Classifier):
                 "step_id": step.id,
                 "source": sheet.source,
             },
-            "choices": _choices([*step.next, OTHER_SITUATION]),
+            "choices": _choices([*step.next, OTHER_SITUATION], sheet.language),
         }
-        return {"reply": state.get("reply", {}) | reply}
+        if "alert" in state.get("reply", {}):  # une réponse n'a qu'une langue : celle de la fiche
+            reply["alert"] = texts.ALERT[sheet.language]
+        return {"reply": reply}
 
     def ask_answer(state: State) -> State:
         step = state["sheet"].step(state["step_id"])
-        choices = _choices([*step.next, OTHER_SITUATION])
-        return {"reply": {"kind": "question", "text": texts.ASK_ANSWER, "choices": choices}}
+        return {"reply": _fixed(state, "question", texts.ASK_ANSWER, [*step.next, OTHER_SITUATION])}
 
     def unavailable(state: State) -> State:
-        reply = {"kind": "unavailable", "text": texts.UNAVAILABLE, "choices": _choices(SCENARIOS)}
+        reply = _fixed(state, "unavailable", texts.UNAVAILABLE, SCENARIOS)
         return {"scenario": None, "step_id": None, "reply": state.get("reply", {}) | reply}
 
     def finish(state: State) -> State:
         # Le scénario est gardé : si cette réponse se perd, le même choix redonne la fin.
-        choices = _choices([OTHER_SITUATION])
-        return {"step_id": None, "reply": {"kind": "end", "text": texts.END, "choices": choices}}
+        return {"step_id": None, "reply": _fixed(state, "end", texts.END, [OTHER_SITUATION])}
 
     # Transitions
 

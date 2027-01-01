@@ -7,8 +7,8 @@ restituées mot pour mot depuis des fiches validées, en suivant un arbre de dé
 Tout est hébergé localement avec Docker Compose, sans service d'IA dans le cloud.
 
 > **État actuel : en développement.** L'arbre de décision fonctionne avec des boutons et des
-> messages écrits, mais la classification fait encore des erreurs. Le contenu des fiches et la voix
-> ne sont pas encore prêts. Cette application ne doit pas être utilisée en situation réelle.
+> messages écrits, mais la classification fait encore des erreurs. La voix est peu fiable en
+> darija et le contenu des fiches n'est pas encore prêt. Cette application ne doit pas être utilisée en situation réelle.
 
 ## Équipe
 
@@ -51,6 +51,14 @@ docker compose exec ollama ollama pull bge-m3
 
 Tailles, temps mesurés et limites : [`docs/modeles.md`](docs/modeles.md). Classification des messages
 et taux de réussite : [`docs/classification.md`](docs/classification.md).
+
+Pour installer la transcription et la lecture à voix haute (environ 610 Mo) :
+
+```bash
+docker compose exec speech python modeles.py
+```
+
+Fonctionnement, mesures et limites : [`docs/voix.md`](docs/voix.md).
 
 ## Ingérer les fiches dans Qdrant
 
@@ -138,21 +146,21 @@ Sous Windows, ne pas utiliser le Python de MSYS2 : les paquets précompilés n'y
 
 ```text
 NLP/
-├── docker-compose.yml    # proxy, api, web, ollama, qdrant
+├── docker-compose.yml    # proxy, api, web, speech, ollama, qdrant
 ├── .env.example          # variables de configuration
 ├── pytest.ini            # configuration des tests
 ├── proxy/                # Caddyfile (HTTPS local et routage)
 ├── api/                  # API FastAPI
-│   ├── main.py           # routes GET /health et POST /chat
+│   ├── main.py           # routes /health, /chat, /transcribe et /speak
 │   ├── config.py         # configuration lue dans l'environnement
 │   ├── schemas.py        # format des échanges avec la PWA
 │   ├── labels.py         # étiquettes communes
 │   ├── graph/            # arbre de décision (LangGraph)
 │   ├── ingestion/        # ingestion des fiches dans Qdrant
 │   ├── classification/   # classification des messages (Ollama)
-│   └── guardrails/       # TODO : garde-fous
+│   └── guardrails/       # journaux masqués (Presidio) et trace anonymisée
 ├── web/                  # application React (PWA)
-├── speech/               # TODO : Whisper et synthèse vocale
+├── speech/               # service vocal : Whisper et Piper
 ├── data/protocoles/      # fiches validées (vide)
 ├── tests/                # tests de l'API
 └── docs/                 # documentation, dont api.md (format des échanges)

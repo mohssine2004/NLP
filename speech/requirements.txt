@@ -1,0 +1,7 @@
+# faster-whisper 1.2.1 ne fonctionne pas avec av 19.
+av==18.1.1
+fastapi==0.168.0
+faster-whisper==1.2.1
+huggingface-hub>=1.0,<2
+piper-tts==1.9.3
+uvicorn==0.57.0

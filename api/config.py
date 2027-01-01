@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     classifier_timeout: float = Field(default=6, gt=0, lt=10)
     # En dessous de cette confiance (0 à 1), l'étiquette devient `incertain`.
     classifier_min_confidence: float = Field(default=0.9, ge=0, le=1)
+    # Service vocal local (dossier speech/) et délai maximal en secondes.
+    speech_url: str = "http://speech:8000"
+    speech_timeout: float = Field(default=20, gt=0)
     # Fiches factices, pour le développement uniquement.
     fake_sheets: bool = False
 

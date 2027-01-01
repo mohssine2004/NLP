@@ -30,3 +30,42 @@ BUTTONS = {
     CONTINUE: "Continuer",
     OTHER_SITUATION: "Autre situation",
 }
+
+# Textes des boutons en arabe et en darija. Propositions, à relire comme graph/texts.py.
+TRANSLATIONS = {
+    "ar": {
+        "arret_cardiaque": "توقف القلب",
+        "etouffement": "اختناق",
+        "hemorragie": "نزيف خارجي",
+        "brulure": "حرق",
+        "inconscience": "فقدان الوعي",
+        "avc": "سكتة دماغية",
+        "oui": "نعم",
+        "non": "لا",
+        "respire": "يتنفس",
+        "ne_respire_pas": "لا يتنفس",
+        "saigne": "ينزف",
+        "suite": "متابعة",
+        "autre_situation": "حالة أخرى",
+    },
+    "ary": {
+        "arret_cardiaque": "القلب وقف",
+        "etouffement": "مخنوق",
+        "hemorragie": "الدم كيسيل",
+        "brulure": "حرقة",
+        "inconscience": "غايب على الوعي",
+        "avc": "جلطة فالدماغ",
+        "oui": "إيه",
+        "non": "لا",
+        "respire": "كيتنفس",
+        "ne_respire_pas": "ما كيتنفسش",
+        "saigne": "كيسيل منو الدم",
+        "suite": "كمل",
+        "autre_situation": "حالة أخرى",
+    },
+}
+
+
+def button_text(id_: str, language: str) -> str:
+    french = SCENARIOS | ANSWERS | BUTTONS
+    return TRANSLATIONS.get(language, french)[id_]
