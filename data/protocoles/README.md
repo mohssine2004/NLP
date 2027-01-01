@@ -41,6 +41,7 @@ etapes:
     reponses:
       oui: etape_2
       non: etape_3
+    question: "question de test ?"
   - identifiant: etape_2
     texte: "texte de test"
     reponses:
@@ -53,7 +54,18 @@ etapes:
 
 - Les réponses permises sont celles de `api/labels.py` (`oui`, `non`, `respire`,
   `ne_respire_pas`, `saigne`) plus `suite`.
-- La cible est l'identifiant d'une étape de la même fiche, ou `null` pour terminer.
+- La cible est l'identifiant d'une étape de la même fiche, un renvoi vers une autre
+  fiche, ou `null` pour terminer.
+- `question` est affichée au-dessus des boutons et lue à voix haute. Elle est obligatoire
+  avec `oui` ou `non` pour qu'une fiche soit `validee`, car sans elle ces boutons peuvent
+  être compris à l'envers. La formuler pour que « Oui » et « Non » n'aient qu'un seul sens.
+  Elle est conseillée avec `respire` / `ne_respire_pas`. Ce n'est pas un texte de la source :
+  une personne de l'équipe l'écrit et le professionnel de santé la valide.
+- Un renvoi s'écrit `fiche:scenario` (première étape) ou `fiche:scenario/etape`, par
+  exemple `suite: fiche:avc/etape_2`. Seuls les six scénarios sont possibles. L'ingestion
+  refuse un renvoi vers une fiche ou une étape absente. Si la fiche visée n'est pas
+  `validee`, l'application l'indique et rappelle le 141 et le 15.
+- Le professionnel de santé valide aussi chaque renvoi et l'étape visée.
 - `texte` est recopié mot pour mot : ne jamais le corriger ni le reformuler.
 - Mettre `texte` et `version` entre guillemets : YAML lit `0.1` ou `non` sans
   guillemets comme un autre type.

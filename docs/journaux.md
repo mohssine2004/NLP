@@ -17,6 +17,7 @@ docker compose logs --no-log-prefix api
 | `saisie` | `bouton` ou `texte` |
 | `langue`, `scenario`, `etiquette` | Valeurs de `api/labels.py` |
 | `fiche`, `version` | Fiche utilisée |
+| `fiche_suivante` | Nouvelle fiche après un renvoi, sinon vide |
 | `etape`, `etape_suivante` | Étape affichée avant, puis après |
 | `reponse` | Type de réponse (`kind`) |
 

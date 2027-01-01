@@ -3,6 +3,7 @@
     premier message -> alerte -> classer_scenario -> une branche par scénario -> afficher_etape
     scénario reconnu par le modèle -> confirmer_scenario : le témoin confirme avec un bouton
     message suivant -> classer_reponse -> afficher_etape, question_reponse ou fin
+    renvoi vers une autre fiche -> changer_fiche -> afficher_etape ou fiche_indisponible
 
 Le modèle de langage ne fournit qu'une étiquette. Le graphe choisit la suite et les textes
 viennent d'une fiche validée ou de graph/texts.py.
@@ -16,7 +17,7 @@ from langgraph.graph import END, START, StateGraph
 
 from graph import texts
 from graph.classifier import Classifier
-from graph.sheets import Sheet, SheetStore
+from graph.sheets import Sheet, SheetStore, parse_link
 from labels import BUTTONS, OTHER_SITUATION, OUT_OF_SCOPE, SCENARIOS, UNCERTAIN, button_text
 
 logger = logging.getLogger(__name__)
@@ -28,6 +29,7 @@ class State(TypedDict, total=False):
     alerted: bool
     scenario: str | None
     step_id: str | None
+    sheets: dict[str, str]  # fiches déjà affichées : identifiant -> scénario
     # Pour le bilan (graph/summary.py) : début, dernière situation choisie et réponses données.
     started_at: str
     situation: dict[str, str] | None
@@ -36,12 +38,14 @@ class State(TypedDict, total=False):
     message: str | None
     choice_id: str | None
     label: str
+    sheet_id: str | None  # fiche affichée par le témoin
     sheet: Sheet | None
+    origin: Sheet | None  # fiche quittée par un renvoi
     reply: dict[str, Any]
 
 
 SESSION_FIELDS = (
-    "language", "alerted", "scenario", "step_id", "started_at", "situation", "answers"
+    "language", "alerted", "scenario", "step_id", "sheets", "started_at", "situation", "answers"
 )
 MAX_ANSWERS = 100
 
@@ -133,7 +137,7 @@ def build_graph(store: SheetStore, classifier: Classifier):
     def classify_answer(state: State) -> State:
         sheet = load_sheet(state)
         step = sheet.step(state["step_id"]) if sheet else None
-        if step is None:
+        if step is None or state.get("sheet_id") not in (None, sheet.id):
             return {"sheet": None, "label": UNCERTAIN}
         label = read_label(state, [*step.next, OTHER_SITUATION])
         if label not in step.next:
@@ -145,6 +149,7 @@ def build_graph(store: SheetStore, classifier: Classifier):
             "language": sheet.language,
             "step_id": step.id,
             "text": step.text,
+            "question": step.question,
             "answer": label,
             "time": _now(),
         }
@@ -160,6 +165,16 @@ def build_graph(store: SheetStore, classifier: Classifier):
             "answers": [*answers, answer][-MAX_ANSWERS:],
         }
 
+    def change_sheet(state: State) -> State:
+        """Suit un renvoi. La situation du bilan reste celle que le témoin a choisie."""
+        scenario, step_id = parse_link(state["step_id"])
+        sheet = load_sheet(state | {"scenario": scenario})
+        step_id = step_id or (sheet.steps[0].id if sheet else None)
+        if sheet and not sheet.step(step_id):
+            logger.error("Renvoi vers une étape absente : %s/%s", scenario, step_id)
+            sheet = None
+        return {"scenario": scenario, "origin": state["sheet"], "sheet": sheet, "step_id": step_id}
+
     def show_step(state: State) -> State:
         sheet = state["sheet"]
         step = sheet.step(state["step_id"])
@@ -167,6 +182,7 @@ def build_graph(store: SheetStore, classifier: Classifier):
             "kind": "instruction",
             "language": sheet.language,
             "text": step.text,
+            "question": step.question,
             "source": {
                 "sheet_id": sheet.id,
                 "sheet_version": sheet.version,
@@ -177,7 +193,7 @@ def build_graph(store: SheetStore, classifier: Classifier):
         }
         if "alert" in state.get("reply", {}):  # une réponse n'a qu'une langue : celle de la fiche
             reply["alert"] = texts.ALERT[sheet.language]
-        return {"reply": reply}
+        return {"reply": reply, "sheets": state.get("sheets", {}) | {sheet.id: sheet.scenario}}
 
     def ask_answer(state: State) -> State:
         step = state["sheet"].step(state["step_id"])
@@ -213,6 +229,8 @@ def build_graph(store: SheetStore, classifier: Classifier):
             return "question_scenario"
         if state["label"] == UNCERTAIN:
             return "question_reponse"
+        if parse_link(state["step_id"]):
+            return "changer_fiche"
         return "afficher_etape" if state["step_id"] else "fin"
 
     graph = StateGraph(State)
@@ -234,6 +252,9 @@ def build_graph(store: SheetStore, classifier: Classifier):
         graph.add_node(scenario, start_scenario(scenario))
         graph.add_conditional_edges(scenario, from_sheet, ["afficher_etape", "fiche_indisponible"])
 
+    graph.add_node("changer_fiche", change_sheet)
+    graph.add_conditional_edges("changer_fiche", from_sheet, ["afficher_etape", "fiche_indisponible"])
+
     graph.add_conditional_edges(START, from_start, ["alerte", "classer_scenario", "classer_reponse"])
     graph.add_edge("alerte", "classer_scenario")
     graph.add_conditional_edges(
@@ -244,6 +265,13 @@ def build_graph(store: SheetStore, classifier: Classifier):
     graph.add_conditional_edges(
         "classer_reponse",
         from_answer_label,
-        ["afficher_etape", "question_reponse", "question_scenario", "fiche_indisponible", "fin"],
+        [
+            "afficher_etape",
+            "changer_fiche",
+            "question_reponse",
+            "question_scenario",
+            "fiche_indisponible",
+            "fin",
+        ],
     )
     return graph.compile()

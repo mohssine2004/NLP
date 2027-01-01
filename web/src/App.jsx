@@ -81,7 +81,7 @@ export default function App() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...input, language, session_id: reply?.session_id, step_id: step?.source.step_id }),
+        body: JSON.stringify({ ...input, language, session_id: reply?.session_id, step_id: step?.source.step_id, sheet_id: step?.source.sheet_id }),
         signal: controller.signal,
       });
       if (!response.ok) throw new Error();
@@ -141,6 +141,9 @@ export default function App() {
           {reply && (
             <div lang={reply.language} dir={direction(reply.language)}>
               {reply.kind !== "instruction" && <p>{reply.text}</p>}
+              {step?.question && (
+                <p className="question" lang={step.language} dir={direction(step.language)}>{step.question}</p>
+              )}
               <div className="choices">
                 {reply.choices.map(({ id, label }) => (
                   <button key={id} disabled={pending} onClick={() => send({ choice_id: id }, label)}>

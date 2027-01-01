@@ -86,6 +86,7 @@ export function Summary({ sessionId, language, location, landmark, notes, onNote
               <li key={index}>
                 {time(step.time)} · {step.situation}
                 <p lang={step.language} dir={direction(step.language)}>{step.text}</p>
+                {step.question && <p lang={step.language} dir={direction(step.language)}>{step.question}</p>}
                 <b>{step.answer}</b>
               </li>
             ))}
