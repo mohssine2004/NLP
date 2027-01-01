@@ -7,7 +7,12 @@ import pytest
 from graph.classifier import NoClassifier
 from graph.service import ChatService
 from ingestion.fiches import charger_fiches, fiche_vers_sheet, lire_fiche
-from ingestion.qdrant_store import COLLECTION, QdrantSheetStore, ingest
+from ingestion.qdrant_store import (
+    COLLECTION,
+    QdrantSheetStore,
+    ingest,
+    synchroniser,
+)
 from schemas import ChatRequest
 
 FICHE = """\
@@ -78,9 +83,9 @@ class FauxQdrant:
         for point in points:
             self.points[point.id] = point
 
-    def scroll(self, collection_name, scroll_filter, limit, offset=None,
+    def scroll(self, collection_name, scroll_filter=None, limit=100, offset=None,
                with_payload=None, with_vectors=None):
-        conditions = scroll_filter.must or []
+        conditions = (scroll_filter.must if scroll_filter else []) or []
         trouves = [
             SimpleNamespace(id=point_id, payload=point.payload)
             for point_id, point in self.points.items()
@@ -225,3 +230,103 @@ def test_qdrant_indisponible_leve_une_erreur_rapide():
 
     with pytest.raises(Exception):
         store.get("avc", "fr")
+
+
+def chat_depuis_qdrant(qdrant):
+    return ChatService(store=QdrantSheetStore(client=qdrant), classifier=NoClassifier())
+
+
+def test_fiche_supprimee_disparait_de_qdrant(tmp_path, qdrant):
+    chemin = ecrire_fiche(tmp_path)
+    stocker(tmp_path, qdrant)
+    assert chat_depuis_qdrant(qdrant).reply(ChatRequest(choice_id="avc")).kind == "instruction"
+
+    chemin.unlink()
+    stats = synchroniser(tmp_path, qdrant, FauxEmbedder())
+
+    assert stats["fiches_retirees"] == ["test_avc"]
+    assert len(qdrant.points) == 0
+    assert QdrantSheetStore(client=qdrant).get("avc", "fr") is None
+    assert chat_depuis_qdrant(qdrant).reply(ChatRequest(choice_id="avc")).kind == "unavailable"
+
+
+def test_fiche_vidée_disparait_de_qdrant(tmp_path, qdrant):
+    chemin = ecrire_fiche(tmp_path)
+    stocker(tmp_path, qdrant)
+
+    chemin.write_text(
+        'identifiant: test_avc\nscenario: avc\nsource: source de test\nversion: "0.1"\n'
+        'langue: fr\nstatut_validation: validee\nvalidateur: validateur de test\n'
+        'etapes: []\n',
+        encoding="utf-8",
+    )
+    stats = synchroniser(tmp_path, qdrant, FauxEmbedder())
+
+    assert stats["fiches_retirees"] == ["test_avc"]
+    assert QdrantSheetStore(client=qdrant).get("avc", "fr") is None
+    assert chat_depuis_qdrant(qdrant).reply(ChatRequest(choice_id="avc")).kind == "unavailable"
+
+
+def test_identifiant_change_supprime_l_ancienne_fiche(tmp_path, qdrant):
+    chemin = ecrire_fiche(tmp_path)
+    stocker(tmp_path, qdrant)
+
+    # Nouveau contenu et nouvel identifiant : l'ancien ne doit plus être affiché.
+    chemin.unlink()
+    ecrire_fiche(tmp_path, nom="test_avc2")
+    chemin2 = tmp_path / "test_avc2.yaml"
+    chemin2.write_text(
+        chemin2.read_text(encoding="utf-8").replace("identifiant: test_avc", "identifiant: test_avc2")
+        .replace("texte de test 1", "texte de test nouveau"),
+        encoding="utf-8",
+    )
+    stats = synchroniser(tmp_path, qdrant, FauxEmbedder())
+
+    assert stats["fiches_retirees"] == ["test_avc"]
+    sheet = QdrantSheetStore(client=qdrant).get("avc", "fr")
+    assert sheet.id == "test_avc2"
+    assert sheet.steps[0].text == "texte de test nouveau"
+
+
+def test_dossier_introuvable_ne_supprime_rien(tmp_path, qdrant):
+    chemin = ecrire_fiche(tmp_path)
+    stocker(tmp_path, qdrant)
+    avant = dict(qdrant.points)
+
+    with pytest.raises(FileNotFoundError):
+        synchroniser(tmp_path / "absent", qdrant, FauxEmbedder())
+
+    assert qdrant.points == avant
+
+
+def test_fiche_invalide_ne_supprime_rien(tmp_path, qdrant):
+    ecrire_fiche(tmp_path)
+    stocker(tmp_path, qdrant)
+    avant = dict(qdrant.points)
+
+    (tmp_path / "avc_fr_casse.yaml").write_text(
+        "identifiant: casse\nscenario: avc\n", encoding="utf-8"
+    )
+    with pytest.raises(ValueError):
+        synchroniser(tmp_path, qdrant, FauxEmbedder())
+
+    assert qdrant.points == avant
+
+
+def test_synchroniser_sans_fiche_vide_la_collection(tmp_path, qdrant):
+    ecrire_fiche(tmp_path)
+    stocker(tmp_path, qdrant)
+    chemin = next(tmp_path.glob("*.yaml"))
+    chemin.unlink()
+
+    stats = synchroniser(tmp_path, qdrant)  # pas d'embedder : Ollama ne doit pas être appelé
+
+    assert stats == {"fiches": 0, "etapes": 0, "fiches_retirees": ["test_avc"]}
+    assert qdrant.points == {}
+
+
+def test_collection_absente_ne_plante_pas(tmp_path, qdrant):
+    stats = synchroniser(tmp_path, qdrant)
+
+    assert stats["fiches_retirees"] == []
+    assert COLLECTION not in qdrant.collections

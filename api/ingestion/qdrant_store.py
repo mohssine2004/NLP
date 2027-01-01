@@ -8,13 +8,14 @@ métadonnées, jamais par similarité. Le texte est conservé tel quel.
 import json
 import logging
 import uuid
+from pathlib import Path
 from typing import Any
 
 from qdrant_client import QdrantClient
 from qdrant_client.http import models
 
 from graph.sheets import Sheet, Step
-from ingestion.fiches import FicheChargee
+from ingestion.fiches import FicheChargee, charger_fiches
 
 logger = logging.getLogger(__name__)
 
@@ -77,13 +78,20 @@ def ingest(
     client: QdrantClient,
     embedder: Any,
     collection: str = COLLECTION,
-) -> dict[str, int]:
-    """Ingère les fiches : embeddings, points stables, suppression des étapes retirées."""
+) -> dict[str, Any]:
+    """Ingère les fiches : embeddings, points stables, fiches et étapes retirées.
+
+    Tous les embeddings sont calculés avant la première écriture : si Ollama
+    est en panne, rien n'est modifié dans Qdrant.
+    """
     ensure_collection(client, collection)
+    prepares = [
+        (fiche, embedder.embed([step.text for step in fiche.sheet.steps]))
+        for fiche in fiches
+    ]
     total = 0
-    for fiche in fiches:
+    for fiche, vectors in prepares:
         sheet = fiche.sheet
-        vectors = embedder.embed([step.text for step in sheet.steps])
         points = [
             models.PointStruct(
                 id=_point_id(sheet.id, step.id),
@@ -96,7 +104,68 @@ def ingest(
         _supprimer_etapes_obsoletes(client, collection, sheet.id, {step.id for step in sheet.steps})
         total += len(points)
         print(f"{sheet.id} : {len(points)} étape(s) ingérée(s).")
-    return {"fiches": len(fiches), "etapes": total}
+    retirees = _supprimer_fiches_absentes(
+        client, collection, {fiche.sheet.id for fiche in fiches}
+    )
+    return {"fiches": len(fiches), "etapes": total, "fiches_retirees": retirees}
+
+
+def vider_collection(client: QdrantClient, collection: str = COLLECTION) -> list[str]:
+    """Supprime toutes les fiches de la collection. Sans effet si elle n'existe pas."""
+    if not client.collection_exists(collection):
+        return []
+    return _supprimer_fiches_absentes(client, collection, set())
+
+
+def synchroniser(
+    dossier: Path,
+    client: QdrantClient,
+    embedder: Any = None,
+    collection: str = COLLECTION,
+) -> dict[str, Any]:
+    """Aligne Qdrant sur le contenu de data/protocoles/.
+
+    Après l'appel, Qdrant ne contient que les fiches avec des étapes présentes
+    dans le dossier : les fiches supprimées, vidées ou renommées disparaissent.
+    En cas de fiche invalide ou de dossier introuvable, une erreur est levée
+    avant tout contact avec Qdrant : rien n'est supprimé.
+    """
+    if not dossier.is_dir():
+        raise FileNotFoundError(f"Dossier des fiches introuvable : {dossier}")
+    fiches = charger_fiches(dossier)
+    if fiches:
+        if embedder is None:
+            raise ValueError("Un embedder est requis pour ingérer des fiches.")
+        return ingest(fiches, client, embedder, collection)
+    return {
+        "fiches": 0,
+        "etapes": 0,
+        "fiches_retirees": vider_collection(client, collection),
+    }
+
+
+def _supprimer_fiches_absentes(
+    client: QdrantClient, collection: str, presentes: set[str]
+) -> list[str]:
+    """Supprime de Qdrant les fiches dont l'identifiant n'est plus dans `presentes`."""
+    existants, _ = client.scroll(
+        collection_name=collection,
+        scroll_filter=None,
+        limit=10000,
+        with_payload=["sheet_id"],
+        with_vectors=False,
+    )
+    par_fiche: dict[str, list[Any]] = {}
+    for point in existants:
+        par_fiche.setdefault(point.payload["sheet_id"], []).append(point.id)
+    retirees = sorted(set(par_fiche) - presentes)
+    for sheet_id in retirees:
+        client.delete(
+            collection_name=collection,
+            points_selector=models.PointIdsList(points=par_fiche[sheet_id]),
+        )
+        print(f"{sheet_id} : retirée de Qdrant.")
+    return retirees
 
 
 def _supprimer_etapes_obsoletes(

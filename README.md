@@ -57,7 +57,9 @@ docker compose exec api python -m ingestion
 
 L'ingestion lit les YAML, calcule un embedding bge-m3 par étape via Ollama et
 les enregistre dans Qdrant (collection `protocoles`), sans modifier le texte.
-Elle est rejouable sans doublons et supprime les étapes retirées des fiches.
+Elle est rejouable sans doublons et aligne Qdrant sur le dossier : les fiches
+supprimées, vidées (`etapes: []`) ou renommées sont retirées. En cas de fiche
+invalide ou de dossier introuvable, l'injection s'arrête sans rien supprimer.
 Une fiche sans étape ou non validée n'est pas affichée par l'application.
 
 Pour arrêter :

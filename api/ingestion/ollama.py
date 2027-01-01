@@ -1,4 +1,8 @@
-"""Embeddings locaux avec bge-m3 via Ollama. Aucun appel vers un service cloud."""
+"""Embeddings locaux avec bge-m3 via Ollama. Aucun appel vers un service cloud.
+
+Le délai est long (600 s) car le premier appel charge le modèle en mémoire,
+ce qui peut prendre plusieurs minutes sur CPU.
+"""
 
 import json
 import urllib.request
@@ -7,7 +11,7 @@ import urllib.request
 class OllamaEmbedder:
     """Client minimal pour POST /api/embed d'Ollama."""
 
-    def __init__(self, base_url: str, model: str = "bge-m3", timeout: float = 120):
+    def __init__(self, base_url: str, model: str = "bge-m3", timeout: float = 600):
         self._url = base_url.rstrip("/") + "/api/embed"
         self._model = model
         self._timeout = timeout
