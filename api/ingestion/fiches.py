@@ -10,7 +10,7 @@ from typing import Any
 
 import yaml
 
-from graph.sheets import Sheet, Step
+from graph.sheets import Sheet, Step, parse_link
 from labels import ANSWERS, CONTINUE
 
 CHAMPS_OBLIGATOIRES = (
@@ -110,4 +110,22 @@ def charger_fiches(dossier: Path) -> list[FicheChargee]:
             continue
         sheet = fiche_vers_sheet(data, chemin.name)
         fiches.append(FicheChargee(sheet=sheet, validateur=data["validateur"]))
+    _verifier_renvois([fiche.sheet for fiche in fiches])
     return fiches
+
+
+def _verifier_renvois(sheets: list[Sheet]) -> None:
+    """Un renvoi doit mener à une fiche présente, dans la même langue ou en français."""
+    for sheet in sheets:
+        for step in sheet.steps:
+            for renvoi in filter(None, map(parse_link, step.next.values())):
+                scenario, step_id = renvoi
+                cibles = [
+                    s for s in sheets if s.scenario == scenario and s.language in (sheet.language, "fr")
+                ]
+                ou = f"{sheet.id}, étape {step.id}"
+                _exiger(bool(cibles), f"{ou} : renvoi vers une fiche absente {scenario!r}.")
+                _exiger(
+                    step_id is None or all(cible.step(step_id) for cible in cibles),
+                    f"{ou} : renvoi vers une étape absente {step_id!r} de {scenario!r}.",
+                )

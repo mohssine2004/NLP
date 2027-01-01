@@ -53,7 +53,13 @@ etapes:
 
 - Les réponses permises sont celles de `api/labels.py` (`oui`, `non`, `respire`,
   `ne_respire_pas`, `saigne`) plus `suite`.
-- La cible est l'identifiant d'une étape de la même fiche, ou `null` pour terminer.
+- La cible est l'identifiant d'une étape de la même fiche, un renvoi vers une autre
+  fiche, ou `null` pour terminer.
+- Un renvoi s'écrit `fiche:scenario` (première étape) ou `fiche:scenario/etape`, par
+  exemple `suite: fiche:avc/etape_2`. Seuls les six scénarios sont possibles. L'ingestion
+  refuse un renvoi vers une fiche ou une étape absente. Si la fiche visée n'est pas
+  `validee`, l'application l'indique et rappelle le 141 et le 15.
+- Le professionnel de santé valide aussi chaque renvoi et l'étape visée.
 - `texte` est recopié mot pour mot : ne jamais le corriger ni le reformuler.
 - Mettre `texte` et `version` entre guillemets : YAML lit `0.1` ou `non` sans
   guillemets comme un autre type.

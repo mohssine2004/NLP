@@ -40,10 +40,17 @@ class ChatService:
             session["language"] = request.language
         # La réponse porte sur l'étape que le témoin a sous les yeux. Si une réponse du serveur
         # s'est perdue, renvoyer le même choix redonne donc la même étape, sans en sauter.
+        # Après un renvoi, la fiche affichée peut aussi être la précédente.
+        session["scenario"] = session.get("sheets", {}).get(request.sheet_id, session.get("scenario"))
         session["step_id"] = request.step_id if session.get("scenario") else None
 
         result = self._graph.invoke(
-            session | {"message": request.message, "choice_id": request.choice_id}
+            session
+            | {
+                "message": request.message,
+                "choice_id": request.choice_id,
+                "sheet_id": request.sheet_id,
+            }
         )
 
         response = ChatResponse(

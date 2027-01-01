@@ -22,18 +22,20 @@ def start_journal() -> None:
 
 
 def record(session_id: UUID, *, button: bool, before: str | None, state: dict, kind: str) -> None:
-    sheet = state.get("sheet")
+    target = state.get("sheet")
+    sheet = state.get("origin") or target  # après un renvoi, la réponse portait sur la fiche quittée
     entry = {
         "heure": datetime.now(UTC).isoformat(timespec="seconds"),
         "session": hashlib.sha256(session_id.bytes).hexdigest()[:12],
         "saisie": "bouton" if button else "texte",
         "langue": state.get("language"),
-        "scenario": state.get("scenario"),
+        "scenario": sheet.scenario if sheet else state.get("scenario"),
         "fiche": sheet and sheet.id,
         "version": sheet and sheet.version,
         # L'étape vient de la requête : elle n'est écrite que si elle existe dans la fiche.
         "etape": before if sheet and before and sheet.step(before) else None,
         "etiquette": state.get("label"),
+        "fiche_suivante": target.id if target and target is not sheet else None,
         "etape_suivante": state.get("step_id"),
         "reponse": kind,
     }
