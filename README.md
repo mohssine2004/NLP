@@ -151,7 +151,7 @@ NLP/
 ├── pytest.ini            # configuration des tests
 ├── proxy/                # Caddyfile (HTTPS local et routage)
 ├── api/                  # API FastAPI
-│   ├── main.py           # routes /health, /chat, /transcribe et /speak
+│   ├── main.py           # routes /health, /chat, /summary, /transcribe et /speak
 │   ├── config.py         # configuration lue dans l'environnement
 │   ├── schemas.py        # format des échanges avec la PWA
 │   ├── labels.py         # étiquettes communes

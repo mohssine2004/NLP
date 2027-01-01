@@ -6,6 +6,7 @@ Règle centrale : le texte renvoyé au témoin vient toujours d'une fiche valid�
 d'un gabarit fixe, jamais d'un texte rédigé par le modèle de langage.
 """
 
+from datetime import datetime
 from typing import Literal, Self
 from uuid import UUID
 
@@ -53,6 +54,44 @@ class SpeakRequest(BaseModel):
 
 class TranscribeResponse(BaseModel):
     text: str = Field(description="Vide si aucune parole n'est entendue.")
+
+
+class SummaryRequest(BaseModel):
+    """Demande du bilan d'une session. La position et les observations restent sur le téléphone."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    session_id: UUID
+    language: Language = "fr"
+
+
+class TimedLabel(BaseModel):
+    id: str
+    label: str
+    time: datetime
+
+
+class SummaryStep(BaseModel):
+    """Étape affichée, mot pour mot, et réponse donnée."""
+
+    time: datetime
+    situation: str
+    text: str
+    language: Language
+    sheet_id: str
+    sheet_version: str
+    answer: str
+
+
+class SummaryResponse(BaseModel):
+    """Bilan pour les secours : uniquement ce qui a été choisi ou répondu, sans interprétation."""
+
+    language: Language
+    started_at: datetime
+    generated_at: datetime
+    situation: TimedLabel | None
+    breathing: TimedLabel | None = Field(description="Dernière réponse « respire » ou « ne respire pas ».")
+    steps: list[SummaryStep]
 
 
 class Choice(BaseModel):

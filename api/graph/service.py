@@ -7,9 +7,10 @@ from uuid import UUID, uuid4
 
 from graph.classifier import Classifier
 from graph.sheets import SheetStore
+from graph.summary import build_summary
 from graph.tree import SESSION_FIELDS, State, build_graph
 from guardrails import journal
-from schemas import ChatRequest, ChatResponse, EmergencyNumber
+from schemas import ChatRequest, ChatResponse, EmergencyNumber, Language, SummaryResponse
 
 EMERGENCY_NUMBERS = [
     EmergencyNumber(number="141", service="SAMU"),
@@ -62,9 +63,17 @@ class ChatService:
 
     def last_reply(self, session_id: UUID) -> tuple[str, str] | None:
         """Texte affiché en dernier et sa langue : le seul texte que l'API peut lire à voix haute."""
+        saved = self._find(session_id)
+        return saved[2] if saved else None
+
+    def summary(self, session_id: UUID, language: Language) -> SummaryResponse | None:
+        saved = self._find(session_id)
+        return build_summary(saved[1], language) if saved else None
+
+    def _find(self, session_id: UUID) -> tuple[float, State, tuple[str, str]] | None:
         with self._lock:
             saved = self._sessions.get(session_id)
-        return saved[2] if saved and time.monotonic() - saved[0] < self._ttl else None
+        return saved if saved and time.monotonic() - saved[0] < self._ttl else None
 
     def _load(self, session_id: UUID | None) -> tuple[UUID, State]:
         """Une session absente, inconnue ou expirée repart du début, avec l'alerte."""

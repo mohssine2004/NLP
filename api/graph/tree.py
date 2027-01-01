@@ -9,6 +9,7 @@ viennent d'une fiche validée ou de graph/texts.py.
 """
 
 import logging
+from datetime import UTC, datetime
 from typing import Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -27,7 +28,10 @@ class State(TypedDict, total=False):
     alerted: bool
     scenario: str | None
     step_id: str | None
-    answers: list[tuple[str, str]]  # (étape, réponse), utile au futur bilan
+    # Pour le bilan (graph/summary.py) : début, dernière situation choisie et réponses données.
+    started_at: str
+    situation: dict[str, str] | None
+    answers: list[dict[str, str]]
     # Message en cours, oublié ensuite.
     message: str | None
     choice_id: str | None
@@ -36,7 +40,14 @@ class State(TypedDict, total=False):
     reply: dict[str, Any]
 
 
-SESSION_FIELDS = ("language", "alerted", "scenario", "step_id", "answers")
+SESSION_FIELDS = (
+    "language", "alerted", "scenario", "step_id", "started_at", "situation", "answers"
+)
+MAX_ANSWERS = 100
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def _choices(ids, language: str) -> list[dict[str, str]]:
@@ -87,14 +98,17 @@ def build_graph(store: SheetStore, classifier: Classifier):
     # Nœuds
 
     def alert(state: State) -> State:
-        return {"alerted": True, "reply": {"alert": texts.ALERT[state["language"]]}}
+        return {"alerted": True, "started_at": _now(), "reply": {"alert": texts.ALERT[state["language"]]}}
 
     def classify_scenario(state: State) -> State:
         return {"label": read_label(state, [*SCENARIOS, OUT_OF_SCOPE])}
 
     def ask_scenario(state: State) -> State:
         reply = _fixed(state, "question", texts.ASK_SCENARIO, SCENARIOS)
-        return {"scenario": None, "step_id": None, "reply": state.get("reply", {}) | reply}
+        update = {"scenario": None, "step_id": None, "reply": state.get("reply", {}) | reply}
+        if state.get("choice_id") == OTHER_SITUATION:
+            update["situation"] = None
+        return update
 
     def confirm_scenario(state: State) -> State:
         """Le modèle peut se tromper : seul un bouton lance un scénario."""
@@ -111,7 +125,8 @@ def build_graph(store: SheetStore, classifier: Classifier):
         def node(state: State) -> State:
             sheet = load_sheet(state | {"scenario": scenario})
             step_id = sheet.steps[0].id if sheet else None
-            return {"scenario": scenario, "sheet": sheet, "step_id": step_id}
+            situation = {"id": scenario, "time": _now()}
+            return {"scenario": scenario, "sheet": sheet, "step_id": step_id, "situation": situation}
 
         return node
 
@@ -123,14 +138,26 @@ def build_graph(store: SheetStore, classifier: Classifier):
         label = read_label(state, [*step.next, OTHER_SITUATION])
         if label not in step.next:
             return {"sheet": sheet, "label": label}
+        answer = {
+            "scenario": sheet.scenario,
+            "sheet_id": sheet.id,
+            "sheet_version": sheet.version,
+            "language": sheet.language,
+            "step_id": step.id,
+            "text": step.text,
+            "answer": label,
+            "time": _now(),
+        }
         answers = state.get("answers", [])
-        if answers and answers[-1][0] == step.id:  # même étape renvoyée : sa réponse est remplacée
+        last = answers[-1] if answers else {}
+        if (last.get("sheet_id"), last.get("step_id")) == (sheet.id, step.id):
+            # Même étape renvoyée : sa réponse est remplacée, pas ajoutée.
             answers = answers[:-1]
         return {
             "sheet": sheet,
             "label": label,
             "step_id": step.next[label],
-            "answers": [*answers, (step.id, label)],
+            "answers": [*answers, answer][-MAX_ANSWERS:],
         }
 
     def show_step(state: State) -> State:
