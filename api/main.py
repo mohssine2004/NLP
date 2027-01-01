@@ -15,7 +15,15 @@ from graph.sheets import FakeSheetStore
 from guardrails.anonymisation import protect_logs
 from guardrails.journal import start_journal
 from ingestion.qdrant_store import QdrantSheetStore
-from schemas import ChatRequest, ChatResponse, Language, SpeakRequest, TranscribeResponse
+from schemas import (
+    ChatRequest,
+    ChatResponse,
+    Language,
+    SpeakRequest,
+    SummaryRequest,
+    SummaryResponse,
+    TranscribeResponse,
+)
 from voice import VoiceService
 
 logger = logging.getLogger(__name__)
@@ -60,6 +68,15 @@ def health() -> dict[str, str]:
 @app.post("/chat")
 def chat(request: ChatRequest) -> ChatResponse:
     return chat_service.reply(request)
+
+
+@app.post("/summary")
+def summary(request: SummaryRequest) -> SummaryResponse:
+    """Bilan pour les secours, construit sans modèle de langage."""
+    result = chat_service.summary(request.session_id, request.language)
+    if result is None:
+        raise HTTPException(404, "Session inconnue.")
+    return result
 
 
 @app.post("/transcribe")

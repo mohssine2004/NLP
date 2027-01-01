@@ -105,6 +105,12 @@ Les versions arabe et darija restent à relire par une personne.
 Erreurs : 422 (audio vide ou illisible), 413 (trop long), 404 (session inconnue) et 503 (voix
 indisponible). Dans tous les cas, `/api/chat` continue de marcher. Détails : [`voix.md`](voix.md).
 
+## Bilan
+
+`POST /api/summary` avec `{"session_id": "...", "language": "fr"}` renvoie l'heure de début, la situation
+choisie, la dernière réponse sur la respiration et chaque étape avec sa réponse et son heure. Réponse 404
+si la session est inconnue. Détails : [`bilan.md`](bilan.md).
+
 ## Étiquettes
 
 Elles sont définies dans [`api/labels.py`](../api/labels.py) et servent aussi d'identifiants de boutons.

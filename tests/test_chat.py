@@ -77,7 +77,8 @@ def test_resending_after_a_lost_reply_never_skips_a_step():
             assert response.source.step_id == expected
     for _ in range(2):
         assert send(chat, session, choice_id="suite", step_id="etape_3").kind == "end"
-    assert chat._sessions[session][1]["answers"] == [
+    answers = chat._sessions[session][1]["answers"]
+    assert [(answer["step_id"], answer["answer"]) for answer in answers] == [
         ("etape_1", "oui"), ("etape_2", "suite"), ("etape_3", "suite")
     ]
 

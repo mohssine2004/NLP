@@ -8,3 +8,5 @@ TODO : le fichier PDF n'est pas encore dans le dépôt. L'ajouter dans ce dossie
 Le format des échanges entre la PWA et l'API est décrit dans [`api.md`](api.md).
 
 Les journaux de l'API sont décrits dans [`journaux.md`](journaux.md) et la voix dans [`voix.md`](voix.md).
+
+La position et le bilan pour les secours sont décrits dans [`bilan.md`](bilan.md).

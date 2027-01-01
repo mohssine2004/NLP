@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { TEXTS, direction } from "./i18n.js";
+import { Position, usePosition } from "./Position.jsx";
+import { Summary } from "./Summary.jsx";
 import { useMicrophone, useSpeaker } from "./voice.js";
 
 const EMERGENCY_NUMBERS = [
@@ -18,6 +20,10 @@ export default function App() {
   const [offline, setOffline] = useState(!navigator.onLine);
   const [readAloud, setReadAloud] = useState(true);
   const [voiceNote, setVoiceNote] = useState(null);
+  const [landmark, setLandmark] = useState("");
+  const [notes, setNotes] = useState({ consciousness: "", breathing: "", mechanism: "" });
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const location = usePosition();
   const result = useRef(null);
   const field = useRef(null);
   const t = TEXTS[language];
@@ -66,6 +72,7 @@ export default function App() {
     microphone.cancel();
     speaker.stop();
     setVoiceNote(null);
+    setSummaryOpen(false);
     setPending(true);
     setFailure(null);
     const controller = new AbortController();
@@ -150,6 +157,17 @@ export default function App() {
             }}>{t.listen}</button>
           )}
         </section>
+        {reply && !summaryOpen && (
+          <button className="secondary open-summary" disabled={pending} onClick={() => {
+            speaker.stop();
+            setSummaryOpen(true);
+          }}>{t.openSummary}</button>
+        )}
+        {reply && summaryOpen && (
+          <Summary sessionId={reply.session_id} language={language} location={location}
+            landmark={landmark} notes={notes} onNotes={setNotes}
+            onClose={() => setSummaryOpen(false)} t={t} />
+        )}
         <form onSubmit={(event) => {
           event.preventDefault();
           if (draft.trim()) send({ message: draft }, draft);
@@ -198,6 +216,7 @@ export default function App() {
             }} />
           </label>
         </form>
+        <Position location={location} landmark={landmark} onLandmark={setLandmark} t={t} />
       </main>
     </>
   );
