@@ -18,8 +18,12 @@ export default defineConfig({
         display: "standalone",
         background_color: "#ffffff",
         theme_color: "#12366f",
-        // TODO (sprint 3) : ajouter des icônes PNG 192 et 512 px.
-        icons: [{ src: "icon.svg", sizes: "any", type: "image/svg+xml" }],
+        icons: [
+          { src: "icon.svg", sizes: "any", type: "image/svg+xml" },
+          { src: "icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "icon-512.png", sizes: "512x512", type: "image/png" },
+          { src: "icon-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+        ],
       },
       workbox: {
         // Les appels à l'API ne doivent jamais recevoir la page en cache.

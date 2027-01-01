@@ -15,7 +15,7 @@ export default function App() {
         {EMERGENCY_NUMBERS.map(({ number, service }) => (
           <li key={number}>
             <a href={`tel:${number}`}>
-              <strong>{number}</strong>
+              <strong dir="ltr">{number}</strong>
               <span>{service}</span>
             </a>
           </li>
