@@ -6,8 +6,8 @@ Le modèle de langage sert uniquement à classifier ce que dit l'utilisateur. Le
 restituées mot pour mot depuis des fiches validées, en suivant un arbre de décision fixe (LangGraph).
 Tout est hébergé localement avec Docker Compose, sans service d'IA dans le cloud.
 
-> **État actuel : squelette.** Le chatbot, la classification, l'arbre de décision, l'ingestion
-> et la voix ne sont pas encore développés. Cette application ne doit pas être utilisée en situation réelle.
+> **État actuel : en développement.** L'arbre de décision fonctionne avec des boutons. La
+> classification, le contenu des fiches, l'ingestion et la voix ne sont pas encore prêts. Cette application ne doit pas être utilisée en situation réelle.
 
 ## Équipe
 
@@ -96,10 +96,11 @@ NLP/
 ├── pytest.ini            # configuration des tests
 ├── proxy/                # Caddyfile (HTTPS local et routage)
 ├── api/                  # API FastAPI
-│   ├── main.py           # route GET /health
+│   ├── main.py           # routes GET /health et POST /chat
 │   ├── config.py         # configuration lue dans l'environnement
 │   ├── schemas.py        # format des échanges avec la PWA
-│   ├── graph/            # TODO : arbre de décision
+│   ├── labels.py         # étiquettes communes
+│   ├── graph/            # arbre de décision (LangGraph)
 │   ├── classification/   # TODO : classification des messages
 │   ├── guardrails/       # TODO : garde-fous
 │   └── ingestion/        # TODO : ingestion des fiches

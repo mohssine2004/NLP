@@ -1,0 +1,198 @@
+"""Arbre de décision fixe avec LangGraph.
+
+    premier message -> alerte -> classer_scenario -> une branche par scénario -> afficher_etape
+    message suivant -> classer_reponse -> afficher_etape, question_reponse ou fin
+
+Le modèle de langage ne fournit qu'une étiquette. Le graphe choisit la suite et les textes
+viennent d'une fiche validée ou de graph/texts.py.
+"""
+
+import logging
+from typing import Any, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+from graph import texts
+from graph.classifier import Classifier
+from graph.sheets import Sheet, SheetStore
+from labels import ANSWERS, BUTTONS, OTHER_SITUATION, OUT_OF_SCOPE, SCENARIOS, UNCERTAIN
+
+logger = logging.getLogger(__name__)
+
+LABELS = SCENARIOS | ANSWERS | BUTTONS
+
+
+class State(TypedDict, total=False):
+    # Session, conservée entre deux messages.
+    language: str
+    alerted: bool
+    scenario: str | None
+    step_id: str | None
+    answers: list[tuple[str, str]]  # (étape, réponse), utile au futur bilan
+    # Message en cours, oublié ensuite.
+    message: str | None
+    choice_id: str | None
+    label: str
+    sheet: Sheet | None
+    reply: dict[str, Any]
+
+
+SESSION_FIELDS = ("language", "alerted", "scenario", "step_id", "answers")
+
+
+def _choices(ids) -> list[dict[str, str]]:
+    return [{"id": id_, "label": LABELS[id_]} for id_ in ids]
+
+
+def build_graph(store: SheetStore, classifier: Classifier):
+    def read_label(state: State, allowed: list[str]) -> str:
+        """Bouton choisi, sinon étiquette du modèle. Toute autre valeur devient `incertain`."""
+        if state.get("choice_id"):
+            label = state["choice_id"]
+        else:
+            # Le modèle ne peut pas passer une étape : les boutons ne lui sont pas proposés.
+            allowed = [label for label in allowed if label not in BUTTONS]
+            if not allowed:
+                return UNCERTAIN
+            try:
+                label = classifier.classify(state["message"], allowed)
+            except Exception as error:
+                # Le message du témoin ne doit pas apparaître dans les journaux.
+                logger.error("Classification indisponible : %s", type(error).__name__)
+                return UNCERTAIN
+        return label if label in allowed else UNCERTAIN
+
+    def load_sheet(state: State) -> Sheet | None:
+        """Fiche validée du scénario, en français si la langue demandée n'existe pas."""
+        scenario = state["scenario"]
+        try:
+            for language in dict.fromkeys((state["language"], "fr")):
+                sheet = store.get(scenario, language)
+                if sheet and sheet.status == "validee" and sheet.scenario == scenario:
+                    return sheet
+        except Exception as error:
+            logger.error("Fiches indisponibles : %s", type(error).__name__)
+        return None
+
+    # Nœuds
+
+    def alert(state: State) -> State:
+        return {"alerted": True, "reply": {"alert": texts.ALERT}}
+
+    def classify_scenario(state: State) -> State:
+        return {"label": read_label(state, [*SCENARIOS, OUT_OF_SCOPE])}
+
+    def ask_scenario(state: State) -> State:
+        reply = {"kind": "question", "text": texts.ASK_SCENARIO, "choices": _choices(SCENARIOS)}
+        return {"scenario": None, "step_id": None, "reply": state.get("reply", {}) | reply}
+
+    def out_of_scope(state: State) -> State:
+        reply = {"kind": "out_of_scope", "text": texts.OUT_OF_SCOPE, "choices": _choices(SCENARIOS)}
+        return {"reply": state.get("reply", {}) | reply}
+
+    def start_scenario(scenario: str):
+        def node(state: State) -> State:
+            sheet = load_sheet(state | {"scenario": scenario})
+            step_id = sheet.steps[0].id if sheet else None
+            return {"scenario": scenario, "sheet": sheet, "step_id": step_id}
+
+        return node
+
+    def classify_answer(state: State) -> State:
+        sheet = load_sheet(state)
+        step = sheet.step(state["step_id"]) if sheet else None
+        if step is None:
+            return {"sheet": None, "label": UNCERTAIN}
+        label = read_label(state, [*step.next, OTHER_SITUATION])
+        if label not in step.next:
+            return {"sheet": sheet, "label": label}
+        return {
+            "sheet": sheet,
+            "label": label,
+            "step_id": step.next[label],
+            "answers": [*state.get("answers", []), (step.id, label)],
+        }
+
+    def show_step(state: State) -> State:
+        sheet = state["sheet"]
+        step = sheet.step(state["step_id"])
+        reply = {
+            "kind": "instruction",
+            "language": sheet.language,
+            "text": step.text,
+            "source": {
+                "sheet_id": sheet.id,
+                "sheet_version": sheet.version,
+                "step_id": step.id,
+                "source": sheet.source,
+            },
+            "choices": _choices([*step.next, OTHER_SITUATION]),
+        }
+        return {"reply": state.get("reply", {}) | reply}
+
+    def ask_answer(state: State) -> State:
+        step = state["sheet"].step(state["step_id"])
+        choices = _choices([*step.next, OTHER_SITUATION])
+        return {"reply": {"kind": "question", "text": texts.ASK_ANSWER, "choices": choices}}
+
+    def unavailable(state: State) -> State:
+        reply = {"kind": "unavailable", "text": texts.UNAVAILABLE, "choices": _choices(SCENARIOS)}
+        return {"scenario": None, "step_id": None, "reply": state.get("reply", {}) | reply}
+
+    def finish(state: State) -> State:
+        choices = _choices([OTHER_SITUATION])
+        return {"scenario": None, "step_id": None, "reply": {"kind": "end", "text": texts.END, "choices": choices}}
+
+    # Transitions
+
+    def from_start(state: State) -> str:
+        if not state.get("alerted"):
+            return "alerte"
+        return "classer_reponse" if state.get("step_id") else "classer_scenario"
+
+    def from_scenario_label(state: State) -> str:
+        if state["label"] in SCENARIOS:
+            return state["label"]
+        return "hors_perimetre" if state["label"] == OUT_OF_SCOPE else "question_scenario"
+
+    def from_sheet(state: State) -> str:
+        return "afficher_etape" if state["sheet"] else "fiche_indisponible"
+
+    def from_answer_label(state: State) -> str:
+        if state["sheet"] is None:
+            return "fiche_indisponible"
+        if state["label"] == OTHER_SITUATION:
+            return "question_scenario"
+        if state["label"] == UNCERTAIN:
+            return "question_reponse"
+        return "afficher_etape" if state["step_id"] else "fin"
+
+    graph = StateGraph(State)
+    graph.add_node("alerte", alert)
+    graph.add_node("classer_scenario", classify_scenario)
+    graph.add_node("classer_reponse", classify_answer)
+    for name, node in {
+        "question_scenario": ask_scenario,
+        "question_reponse": ask_answer,
+        "hors_perimetre": out_of_scope,
+        "fiche_indisponible": unavailable,
+        "afficher_etape": show_step,
+        "fin": finish,
+    }.items():
+        graph.add_node(name, node)
+        graph.add_edge(name, END)
+    for scenario in SCENARIOS:
+        graph.add_node(scenario, start_scenario(scenario))
+        graph.add_conditional_edges(scenario, from_sheet, ["afficher_etape", "fiche_indisponible"])
+
+    graph.add_conditional_edges(START, from_start, ["alerte", "classer_scenario", "classer_reponse"])
+    graph.add_edge("alerte", "classer_scenario")
+    graph.add_conditional_edges(
+        "classer_scenario", from_scenario_label, [*SCENARIOS, "hors_perimetre", "question_scenario"]
+    )
+    graph.add_conditional_edges(
+        "classer_reponse",
+        from_answer_label,
+        ["afficher_etape", "question_reponse", "question_scenario", "fiche_indisponible", "fin"],
+    )
+    return graph.compile()
