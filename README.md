@@ -40,7 +40,27 @@ première visite. Avec `curl`, ajouter l'option `-k`.
 Si les ports 80 ou 443 sont déjà pris, copier `.env.example` vers `.env` et modifier `HTTP_PORT` et
 `HTTPS_PORT`.
 
-Aucun modèle n'est téléchargé au démarrage.
+Aucun modèle n'est téléchargé au démarrage. Pour l'embedding des fiches :
+
+```bash
+docker compose exec ollama ollama pull bge-m3
+```
+
+## Ingérer les fiches dans Qdrant
+
+Après avoir rempli des fiches dans `data/protocoles/` :
+
+```bash
+docker compose up -d
+docker compose exec api python -m ingestion
+```
+
+L'ingestion lit les YAML, calcule un embedding bge-m3 par étape via Ollama et
+les enregistre dans Qdrant (collection `protocoles`), sans modifier le texte.
+Elle est rejouable sans doublons et aligne Qdrant sur le dossier : les fiches
+supprimées, vidées (`etapes: []`) ou renommées sont retirées. En cas de fiche
+invalide ou de dossier introuvable, l'injection s'arrête sans rien supprimer.
+Une fiche sans étape ou non validée n'est pas affichée par l'application.
 
 Pour arrêter :
 
@@ -122,9 +142,9 @@ NLP/
 │   ├── schemas.py        # format des échanges avec la PWA
 │   ├── labels.py         # étiquettes communes
 │   ├── graph/            # arbre de décision (LangGraph)
+│   ├── ingestion/        # ingestion des fiches dans Qdrant
 │   ├── classification/   # TODO : classification des messages
-│   ├── guardrails/       # TODO : garde-fous
-│   └── ingestion/        # TODO : ingestion des fiches
+│   └── guardrails/       # TODO : garde-fous
 ├── web/                  # application React (PWA)
 ├── speech/               # TODO : Whisper et synthèse vocale
 ├── data/protocoles/      # fiches validées (vide)
