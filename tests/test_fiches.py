@@ -1,25 +1,16 @@
 """Vérifie le format des fiches de data/protocoles/.
 
-PyYAML n'est pas une dépendance du projet : on lit ici le sous-ensemble YAML
-utilisé par les fiches (paires `cle: valeur`, commentaires, listes simples).
+Utilise le lecteur YAML de api/ingestion/fiches.py (yaml.safe_load).
 """
 
 from pathlib import Path
 
 import pytest
 
+from ingestion.fiches import CHAMPS_OBLIGATOIRES, lire_fiche
+
 PROTOCOLES = Path(__file__).parent.parent / "data" / "protocoles"
 
-CHAMPS_OBLIGATOIRES = {
-    "identifiant",
-    "scenario",
-    "source",
-    "version",
-    "langue",
-    "statut_validation",
-    "validateur",
-    "etapes",
-}
 LANGUES = {"fr", "ar", "ary"}
 STATUTS = {"non_validee", "en_relecture", "validee"}
 SCENARIOS = {
@@ -32,34 +23,6 @@ SCENARIOS = {
 }
 
 
-def lire_fiche(chemin):
-    """Lit une fiche YAML du sous-ensemble utilisé et renvoie un dict."""
-    fiche = {}
-    cle_courante = None
-    for ligne in chemin.read_text(encoding="utf-8").splitlines():
-        ligne = ligne.strip()
-        if not ligne or ligne.startswith("#"):
-            continue
-        if ligne.startswith("- "):
-            if cle_courante is None or not isinstance(fiche[cle_courante], list):
-                raise ValueError(f"élément de liste sans clé parente : {ligne!r}")
-            fiche[cle_courante].append(ligne[2:].strip().strip('"').strip("'"))
-            continue
-        if ":" not in ligne:
-            raise ValueError(f"ligne invalide : {ligne!r}")
-        cle, _, valeur = ligne.partition(":")
-        cle = cle.strip()
-        valeur = valeur.strip()
-        if valeur == "":
-            fiche[cle] = []
-        elif valeur == "[]":
-            fiche[cle] = []
-        else:
-            fiche[cle] = valeur.strip('"').strip("'")
-        cle_courante = cle
-    return fiche
-
-
 def fiches():
     return {p.stem: lire_fiche(p) for p in sorted(PROTOCOLES.glob("*.yaml"))}
 
@@ -70,15 +33,18 @@ def test_six_fiches_presentes():
 
 def test_champs_obligatoires():
     for nom, fiche in fiches().items():
-        manquants = CHAMPS_OBLIGATOIRES - set(fiche)
-        assert not manquants, f"{nom}.yaml : champs manquants {manquants}"
-        for champ in CHAMPS_OBLIGATOIRES - {"etapes"}:
-            assert fiche[champ] != "", f"{nom}.yaml : {champ} vide"
+        for champ in CHAMPS_OBLIGATOIRES:
+            assert champ in fiche, f"{nom}.yaml : champ manquant {champ}"
+        for champ in CHAMPS_OBLIGATOIRES:
+            if champ == "etapes":
+                continue
+            assert isinstance(fiche[champ], str) and fiche[champ] != "", (
+                f"{nom}.yaml : {champ} doit être un texte non vide"
+            )
         assert isinstance(fiche["etapes"], list), f"{nom}.yaml : etapes n'est pas une liste"
 
 
 def test_identifiants_uniques_et_coherents():
-    noms = list(fiches())
     identifiants = [f["identifiant"] for f in fiches().values()]
     assert len(identifiants) == len(set(identifiants))
     for nom, fiche in fiches().items():

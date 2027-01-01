@@ -7,7 +7,7 @@ La route est `POST /api/chat`.
 
 - Un message libre est classé par un modèle local ([`classification.md`](classification.md)). Si le
   modèle est absent, trop lent ou pas assez sûr, la réponse est une question avec des boutons.
-- En attendant T06, sans fiche validée, le choix d'un scénario renvoie `unavailable`.
+- Sans fiche validée, le choix d'un scénario renvoie `unavailable`.
 
 Pour développer l'interface avec des fiches factices (textes « [FICTIF] », sans contenu médical),
 mettre `FAKE_SHEETS=true` dans `.env`, puis relancer `docker compose up -d`.

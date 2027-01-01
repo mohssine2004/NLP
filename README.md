@@ -7,8 +7,8 @@ restituées mot pour mot depuis des fiches validées, en suivant un arbre de dé
 Tout est hébergé localement avec Docker Compose, sans service d'IA dans le cloud.
 
 > **État actuel : en développement.** L'arbre de décision fonctionne avec des boutons et des
-> messages écrits, mais la classification fait encore des erreurs. Le contenu des fiches, l'ingestion
-> et la voix ne sont pas encore prêts. Cette application ne doit pas être utilisée en situation réelle.
+> messages écrits, mais la classification fait encore des erreurs. Le contenu des fiches et la voix
+> ne sont pas encore prêts. Cette application ne doit pas être utilisée en situation réelle.
 
 ## Équipe
 
@@ -51,6 +51,22 @@ docker compose exec ollama ollama pull bge-m3
 
 Tailles, temps mesurés et limites : [`docs/modeles.md`](docs/modeles.md). Classification des messages
 et taux de réussite : [`docs/classification.md`](docs/classification.md).
+
+## Ingérer les fiches dans Qdrant
+
+Après avoir rempli des fiches dans `data/protocoles/` :
+
+```bash
+docker compose up -d
+docker compose exec api python -m ingestion
+```
+
+L'ingestion lit les YAML, calcule un embedding bge-m3 par étape via Ollama et
+les enregistre dans Qdrant (collection `protocoles`), sans modifier le texte.
+Elle est rejouable sans doublons et aligne Qdrant sur le dossier : les fiches
+supprimées, vidées (`etapes: []`) ou renommées sont retirées. En cas de fiche
+invalide ou de dossier introuvable, l'injection s'arrête sans rien supprimer.
+Une fiche sans étape ou non validée n'est pas affichée par l'application.
 
 Pour arrêter :
 
@@ -132,9 +148,9 @@ NLP/
 │   ├── schemas.py        # format des échanges avec la PWA
 │   ├── labels.py         # étiquettes communes
 │   ├── graph/            # arbre de décision (LangGraph)
+│   ├── ingestion/        # ingestion des fiches dans Qdrant
 │   ├── classification/   # classification des messages (Ollama)
-│   ├── guardrails/       # TODO : garde-fous
-│   └── ingestion/        # TODO : ingestion des fiches
+│   └── guardrails/       # TODO : garde-fous
 ├── web/                  # application React (PWA)
 ├── speech/               # TODO : Whisper et synthèse vocale
 ├── data/protocoles/      # fiches validées (vide)

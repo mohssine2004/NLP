@@ -8,7 +8,8 @@ from fastapi import FastAPI
 from classification.ollama import OllamaClassifier
 from config import get_settings
 from graph.service import ChatService
-from graph.sheets import EmptySheetStore, FakeSheetStore
+from graph.sheets import FakeSheetStore
+from ingestion.qdrant_store import QdrantSheetStore
 from schemas import ChatRequest, ChatResponse
 
 settings = get_settings()
@@ -32,9 +33,8 @@ async def lifespan(_: FastAPI):
 # Documentation automatique désactivée : seules les routes ci-dessous sont exposées.
 app = FastAPI(title="NLP", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 
-# TODO (T06) : lire les fiches dans Qdrant.
 chat_service = ChatService(
-    store=FakeSheetStore() if settings.fake_sheets else EmptySheetStore(),
+    store=FakeSheetStore() if settings.fake_sheets else QdrantSheetStore(settings.qdrant_url),
     classifier=classifier,
 )
 
