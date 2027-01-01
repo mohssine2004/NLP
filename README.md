@@ -81,9 +81,30 @@ docker compose down
    puis la rouvrir. Les deux numéros doivent rester visibles.
 6. Après le test, désactiver le débogage USB.
 
-Pour tester le sens de lecture, remplacer temporairement `lang="fr"` dans
-`web/index.html` par `lang="ar"` ou `lang="ary"` avant la compilation.
-Le texte reste en français et les chiffres se lisent de gauche à droite.
+## Tester la conversation
+
+Dans PowerShell, à la racine du dépôt, lancer les services avec des fiches factices.
+
+```powershell
+$env:FAKE_SHEETS = "true"
+docker compose up -d --build proxy
+```
+
+Ouvrir <https://localhost>. Pour développer, lancer `npm ci` puis `npm run dev` dans
+`web/`. Seul le serveur de développement transmet `/api` à Caddy sur le port 443.
+Pour tester la conversation sur Android par USB, reprendre les étapes de connexion
+ci-dessus avec `adb reverse tcp:5173 tcp:5173` et <http://localhost:5173>
+si Vite utilise le port 5173.
+
+1. Envoyer « texte de test », choisir un scénario puis suivre les boutons jusqu’à la fin.
+2. Recommencer et choisir « Autre situation » pendant une étape.
+3. Couper le réseau et vérifier que les numéros restent visibles. Rétablir la connexion
+   et réessayer. La session reste en mémoire jusqu’au rechargement de la page.
+4. Remettre `$env:FAKE_SHEETS = "false"` puis lancer `docker compose up -d api`.
+   Sans fiche validée, le choix d’un scénario indique son indisponibilité.
+
+Le sélecteur indique la langue demandée. Le sens de lecture suit la langue renvoyée
+par l’API, qui peut encore répondre en français.
 
 ## Lancer le test
 

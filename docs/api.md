@@ -23,7 +23,11 @@ jamais rédigé par le modèle de langage, qui ne renvoie qu'une étiquette (T10
 | `session_id` | UUID | non | Absent au premier message, puis celui renvoyé par l'API |
 | `message` | texte, 1 à 1000 caractères | l'un des deux | Ce que le témoin a écrit (ou dit, après transcription) |
 | `choice_id` | texte, 1 à 64 caractères | l'un des deux | Identifiant du bouton choisi |
+| `step_id` | texte, 1 à 200 caractères | si une étape est affichée | `source.step_id` de l'étape affichée |
 | `language` | `fr`, `ar` ou `ary` | non | `ary` est la darija marocaine |
+
+L'API répond à partir de l'étape indiquée par `step_id`. Si une réponse s'est perdue, renvoyer la même
+requête redonne donc la même étape, sans en sauter. Sans `step_id`, le message sert à choisir la situation.
 
 Il faut envoyer soit `message`, soit `choice_id`, pas les deux. Tout autre champ est refusé.
 
