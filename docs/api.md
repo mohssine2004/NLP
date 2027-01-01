@@ -63,6 +63,7 @@ Il faut envoyer soit `message`, soit `choice_id`, pas les deux. Tout autre champ
   "language": "fr",
   "alert": null,
   "text": "<texte exact de l'étape, lu dans la fiche>",
+  "question": "<question de la fiche, ou null>",
   "source": {
     "sheet_id": "<identifiant de la fiche>",
     "sheet_version": "<version>",
@@ -87,6 +88,7 @@ Il faut envoyer soit `message`, soit `choice_id`, pas les deux. Tout autre champ
    Seul un bouton lance un scénario.
 3. Chaque étape (`instruction`) propose ses réponses dans `choices`, plus « Autre situation ».
 4. Si une réponse n'est pas comprise, `question` redonne les mêmes boutons : garder l'étape affichée.
+   Le champ `question` d'une étape, s'il est rempli, s'affiche juste au-dessus des boutons, aussi quand la réponse n'est pas comprise.
 5. `end` termine le parcours.
 6. Une réponse peut mener à une autre fiche (renvoi) : `source.sheet_id` change. Deux fiches peuvent avoir
    les mêmes identifiants d'étapes, donc toujours renvoyer `sheet_id` avec `step_id`.
