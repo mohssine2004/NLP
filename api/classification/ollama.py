@@ -30,6 +30,7 @@ class OllamaClassifier:
         self._model = model
         self._timeout = timeout
         self._min_confidence = min_confidence
+        self._ready = False
 
     def classify(self, message: str, allowed: list[str]) -> str:
         label, confidence = self.predict(message, allowed, self._timeout)
@@ -72,12 +73,14 @@ class OllamaClassifier:
         """Charge le modèle et met le prompt en cache, sauf si c'est déjà fait."""
         loaded = self._call("/api/ps", 5).get("models", [])
         if not any(model.get("name") == self._model for model in loaded):
+            self._ready = False
+        if not self._ready:
             # Une fois par prompt : Ollama garde les deux en cache.
             self.predict("test", [*SCENARIOS, OUT_OF_SCOPE], 120)
             self.predict("test", [*ANSWERS], 120)
-            logger.info("Modèle de classification chargé.")
+            self._ready = True
 
-    def keep_warm(self, stop: Event, interval: float = 30) -> Thread:
+    def keep_warm(self, stop: Event, interval: float = 10) -> Thread:
         """Prépare le modèle en arrière-plan, même si Ollama démarre ou redémarre plus tard."""
 
         def run() -> None:

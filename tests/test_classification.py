@@ -53,7 +53,7 @@ class FakeOllama:
                 pass
 
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        threading.Thread(target=self.server.serve_forever, args=(0.01,), daemon=True).start()
         self.url = f"http://127.0.0.1:{self.server.server_port}"
 
     def classifier(self, timeout=5):
@@ -152,6 +152,22 @@ def test_warm_up_loads_the_model_once(ollama):
     assert len(ollama.requests) == 2  # un appel par prompt
 
     ollama.loaded = ["modele"]
+    classifier.warm_up()
+    assert len(ollama.requests) == 2
+
+    ollama.loaded = []  # Ollama a redémarré
+    classifier.warm_up()
+    assert len(ollama.requests) == 4
+
+
+def test_warm_up_retries_after_a_failure(ollama):
+    classifier = ollama.classifier()
+    ollama.loaded = ["modele"]
+    ollama.raw = b"pas du JSON"
+    with pytest.raises(ValueError):
+        classifier.warm_up()
+
+    ollama.raw = None
     classifier.warm_up()
     assert len(ollama.requests) == 2
 
