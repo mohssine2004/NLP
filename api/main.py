@@ -1,20 +1,41 @@
 """API du projet NLP : route de santé et route de conversation (docs/api.md)."""
 
+from contextlib import asynccontextmanager
+from threading import Event
+
 from fastapi import FastAPI
 
+from classification.ollama import OllamaClassifier
 from config import get_settings
-from graph.classifier import NoClassifier
 from graph.service import ChatService
 from graph.sheets import EmptySheetStore, FakeSheetStore
 from schemas import ChatRequest, ChatResponse
 
-# Documentation automatique désactivée : seules les routes ci-dessous sont exposées.
-app = FastAPI(title="NLP", docs_url=None, redoc_url=None, openapi_url=None)
+settings = get_settings()
+classifier = OllamaClassifier(
+    settings.ollama_url,
+    settings.classifier_model,
+    settings.classifier_timeout,
+    settings.classifier_min_confidence,
+)
 
-# TODO (T06) : lire les fiches dans Qdrant. TODO (T10) : classer les messages avec Ollama.
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Charge le modèle en arrière-plan : l'API démarre sans l'attendre."""
+    stop = Event()
+    classifier.keep_warm(stop)
+    yield
+    stop.set()
+
+
+# Documentation automatique désactivée : seules les routes ci-dessous sont exposées.
+app = FastAPI(title="NLP", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+
+# TODO (T06) : lire les fiches dans Qdrant.
 chat_service = ChatService(
-    store=FakeSheetStore() if get_settings().fake_sheets else EmptySheetStore(),
-    classifier=NoClassifier(),
+    store=FakeSheetStore() if settings.fake_sheets else EmptySheetStore(),
+    classifier=classifier,
 )
 
 

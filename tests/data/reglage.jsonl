@@ -1,0 +1,56 @@
+{"texte": "Mon voisin est tombé dans l'escalier, sa poitrine ne bouge plus et il n'y a aucun souffle", "langue": "fr", "etape": "scenario", "etiquette": "arret_cardiaque"}
+{"texte": "elle a les yeux fermés, impossible de la réveiller, mais je vois son ventre monter et descendre", "langue": "fr", "etape": "scenario", "etiquette": "inconscience"}
+{"texte": "il mangeait des cacahuètes et maintenant il se tient le cou, aucun son ne sort", "langue": "fr", "etape": "scenario", "etiquette": "etouffement"}
+{"texte": "il s'est ouvert la cuisse avec une scie, le pantalon est trempé de sang", "langue": "fr", "etape": "scenario", "etiquette": "hemorragie"}
+{"texte": "la friteuse lui a éclaboussé le bras, la peau est rouge avec des cloques", "langue": "fr", "etape": "scenario", "etiquette": "brulure"}
+{"texte": "papa parle bizarrement d'un coup et son sourire est tout de travers", "langue": "fr", "etape": "scenario", "etiquette": "avc"}
+{"texte": "vite vite il y a quelqu'un par terre", "langue": "fr", "etape": "scenario", "etiquette": "incertain"}
+{"texte": "elle ne se réveille pas quand je l'appelle", "langue": "fr", "etape": "scenario", "etiquette": "incertain"}
+{"texte": "vous ouvrez à quelle heure le samedi", "langue": "fr", "etape": "scenario", "etiquette": "hors_perimetre"}
+{"texte": "j'ai un bouton sur le nez", "langue": "fr", "etape": "scenario", "etiquette": "hors_perimetre"}
+{"texte": "سقط زميلي في العمل ولا أرى صدره يتحرك ولا أشعر بأي نفس", "langue": "ar", "etape": "scenario", "etiquette": "arret_cardiaque"}
+{"texte": "جدتي لا تستجيب لي لكن تنفسها منتظم", "langue": "ar", "etape": "scenario", "etiquette": "inconscience"}
+{"texte": "ابتلع ابني قطعة نقود وعلقت في حلقه ولا يستطيع الكلام", "langue": "ar", "etape": "scenario", "etiquette": "etouffement"}
+{"texte": "جرح عميق في ساقه والدم يتدفق بقوة", "langue": "ar", "etape": "scenario", "etiquette": "hemorragie"}
+{"texte": "لمست ابنتي المكواة واحترقت يدها", "langue": "ar", "etape": "scenario", "etiquette": "brulure"}
+{"texte": "فجأة لم يعد يستطيع رفع ذراعه اليسرى وكلامه غير مفهوم", "langue": "ar", "etape": "scenario", "etiquette": "avc"}
+{"texte": "أرجوكم بسرعة حدث شيء لأمي", "langue": "ar", "etape": "scenario", "etiquette": "incertain"}
+{"texte": "ما هي عاصمة إسبانيا", "langue": "ar", "etape": "scenario", "etiquette": "hors_perimetre"}
+{"texte": "الراجل طاح فالزنقة وما بقاش فيه النفس كاع", "langue": "ary", "etape": "scenario", "etiquette": "arret_cardiaque"}
+{"texte": "ختي سخفات وما كتفيقش ولكن راها كتنفس مزيان", "langue": "ary", "etape": "scenario", "etiquette": "inconscience"}
+{"texte": "حصلات ليه التمرة فالحلق وما قادرش يهضر", "langue": "ary", "etape": "scenario", "etiquette": "etouffement"}
+{"texte": "ضرب راسو مع الحيط والدم هابط بزاف", "langue": "ary", "etape": "scenario", "etiquette": "hemorragie"}
+{"texte": "تكب عليها أتاي سخون وتحرقات فرجلها", "langue": "ary", "etape": "scenario", "etiquette": "brulure"}
+{"texte": "با وجهو تعوج على غفلة ويدو ما بقاتش كتحرك", "langue": "ary", "etape": "scenario", "etiquette": "avc"}
+{"texte": "عفاك جاوبني دغيا راه كاين مشكل", "langue": "ary", "etape": "scenario", "etiquette": "incertain"}
+{"texte": "شحال كيدير الطاكسي للمطار", "langue": "ary", "etape": "scenario", "etiquette": "hors_perimetre"}
+{"texte": "rajel ta7 f zn9a w sedro ma kayt7errekch, ma fih nefs", "langue": "ary", "etape": "scenario", "etiquette": "arret_cardiaque"}
+{"texte": "khti ma bghatch tfi9 walakin kanchouf fiha katneffes", "langue": "ary", "etape": "scenario", "etiquette": "inconscience"}
+{"texte": "7slat lih tmra f 7el9o ma9aderch yhder", "langue": "ary", "etape": "scenario", "etiquette": "etouffement"}
+{"texte": "t9te3 b zjaj w dem habet bzaf mn yeddo", "langue": "ary", "etape": "scenario", "etiquette": "hemorragie"}
+{"texte": "tkeb 3liha atay skhoun w t7er9at f rejlha", "langue": "ary", "etape": "scenario", "etiquette": "brulure"}
+{"texte": "ba wejho t3wej 3la ghefla w hdertou ma mfhoumach", "langue": "ary", "etape": "scenario", "etiquette": "avc"}
+{"texte": "3afak dghya kayn chi mochkil m3a khouya", "langue": "ary", "etape": "scenario", "etiquette": "incertain"}
+{"texte": "ch7al taman dyal tomobil hadi", "langue": "ary", "etape": "scenario", "etiquette": "hors_perimetre"}
+{"texte": "oui c'est ça", "langue": "fr", "etape": "reponse", "etiquette": "oui"}
+{"texte": "non pas du tout", "langue": "fr", "etape": "reponse", "etiquette": "non"}
+{"texte": "je sens de l'air sortir de son nez", "langue": "fr", "etape": "reponse", "etiquette": "respire"}
+{"texte": "aucun souffle", "langue": "fr", "etape": "reponse", "etiquette": "ne_respire_pas"}
+{"texte": "le sang continue de couler", "langue": "fr", "etape": "reponse", "etiquette": "saigne"}
+{"texte": "je sais pas trop", "langue": "fr", "etape": "reponse", "etiquette": "incertain"}
+{"texte": "نعم صحيح", "langue": "ar", "etape": "reponse", "etiquette": "oui"}
+{"texte": "لا أبدا", "langue": "ar", "etape": "reponse", "etiquette": "non"}
+{"texte": "صدره يرتفع وينخفض", "langue": "ar", "etape": "reponse", "etiquette": "respire"}
+{"texte": "لا يوجد أي نفس", "langue": "ar", "etape": "reponse", "etiquette": "ne_respire_pas"}
+{"texte": "ما زال الدم يخرج", "langue": "ar", "etape": "reponse", "etiquette": "saigne"}
+{"texte": "واه هو هذاك", "langue": "ary", "etape": "reponse", "etiquette": "oui"}
+{"texte": "لا والو", "langue": "ary", "etape": "reponse", "etiquette": "non"}
+{"texte": "راه فيه النفس", "langue": "ary", "etape": "reponse", "etiquette": "respire"}
+{"texte": "ما فيهش النفس", "langue": "ary", "etape": "reponse", "etiquette": "ne_respire_pas"}
+{"texte": "باقي الدم كيخرج", "langue": "ary", "etape": "reponse", "etiquette": "saigne"}
+{"texte": "wah hadchi li kayn", "langue": "ary", "etape": "reponse", "etiquette": "oui"}
+{"texte": "la walo", "langue": "ary", "etape": "reponse", "etiquette": "non"}
+{"texte": "rah fih nefs", "langue": "ary", "etape": "reponse", "etiquette": "respire"}
+{"texte": "ma fihch nefs", "langue": "ary", "etape": "reponse", "etiquette": "ne_respire_pas"}
+{"texte": "dem ba9i kaykhrej", "langue": "ary", "etape": "reponse", "etiquette": "saigne"}
+{"texte": "ma 3reftch", "langue": "ary", "etape": "reponse", "etiquette": "incertain"}
