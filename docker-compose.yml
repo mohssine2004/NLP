@@ -33,7 +33,7 @@ services:
       QDRANT_URL: http://qdrant:6333
       CLASSIFIER_MODEL: ${CLASSIFIER_MODEL:-qwen2.5:3b}
       CLASSIFIER_TIMEOUT: ${CLASSIFIER_TIMEOUT:-6}
-      CLASSIFIER_MIN_CONFIDENCE: ${CLASSIFIER_MIN_CONFIDENCE:-0.7}
+      CLASSIFIER_MIN_CONFIDENCE: ${CLASSIFIER_MIN_CONFIDENCE:-0.9}
       FAKE_SHEETS: ${FAKE_SHEETS:-false}
       # LangGraph installe LangSmith : aucun envoi de traces vers le cloud.
       LANGSMITH_TRACING: "false"

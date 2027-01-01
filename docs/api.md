@@ -81,7 +81,9 @@ Il faut envoyer soit `message`, soit `choice_id`, pas les deux. Tout autre champ
 ## Déroulement
 
 1. Au premier message, la réponse contient `alert` et un nouveau `session_id`.
-2. Une question fermée (`question`) demande la situation si elle n'est pas reconnue.
+2. Une question fermée (`question`) demande la situation si elle n'est pas reconnue. Si le modèle en
+   reconnaît une, `question` demande de la confirmer : bouton du scénario ou « Autre situation ».
+   Seul un bouton lance un scénario.
 3. Chaque étape (`instruction`) propose ses réponses dans `choices`, plus « Autre situation ».
 4. Si une réponse n'est pas comprise, `question` redonne les mêmes boutons : garder l'étape affichée.
 5. `end` termine le parcours.

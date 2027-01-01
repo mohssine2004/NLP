@@ -4,18 +4,22 @@ Le modèle choisit une étiquette de [`api/labels.py`](../api/labels.py) pour ch
 rédige jamais de texte pour le témoin.
 
 > **Résultat : 70 % sur le scénario, pour une cible de 95 %.** La darija en lettres latines n'atteint
-> que 29 %. L'équipe doit décider si ce modèle peut être utilisé, et à quelles conditions.
+> que 29 %. Ces taux sont mesurés avec une confiance minimale de 0,7. Avec la valeur actuelle de 0,9, le
+> taux est de 67 % (102/152), avec moins d'erreurs graves. L'équipe doit décider si ce modèle peut être
+> utilisé, et à quelles conditions.
 
 ## Fonctionnement
 
 1. `api/classification/` envoie le message à `qwen2.5:3b` dans Ollama, avec une température de 0 et une
    sortie limitée aux étiquettes possibles et à `incertain`.
 2. La réponse est vérifiée avec Pydantic. Une sortie invalide devient `incertain`.
-3. Si la confiance est inférieure à 0,7, l'étiquette devient `incertain` et le témoin voit les boutons.
+3. Si la confiance est inférieure à 0,9, l'étiquette devient `incertain` et le témoin voit les boutons.
    La confiance est la probabilité donnée par le modèle à son étiquette. Elle n'est pas une garantie :
    le modèle se trompe parfois avec une confiance élevée.
-4. Si Ollama est arrêté, sans modèle ou ne répond pas en 6 s, l'API continue avec les boutons.
-5. Au démarrage, l'API charge le modèle en arrière-plan et le garde en mémoire (2,2 Go). Elle le
+4. Un scénario reconnu n'est jamais lancé directement : l'application demande au témoin de le
+   confirmer avec un bouton. Une réponse écrite à une question, elle, n'est pas confirmée.
+5. Si Ollama est arrêté, sans modèle ou ne répond pas en 6 s, l'API continue avec les boutons.
+6. Au démarrage, l'API charge le modèle en arrière-plan et le garde en mémoire (2,2 Go). Elle le
    recharge si Ollama redémarre. Pendant ce chargement (30 à 40 s
    mesurées sur une machine occupée), les messages donnent les boutons.
 
@@ -26,12 +30,13 @@ reste une étiquette de la liste ; une mauvaise étiquette reste possible.
 | --- | --- | --- |
 | `CLASSIFIER_MODEL` | `qwen2.5:3b` | Modèle Ollama |
 | `CLASSIFIER_TIMEOUT` | `6` | Délai maximal en secondes, inférieur à 10 |
-| `CLASSIFIER_MIN_CONFIDENCE` | `0.7` | Confiance minimale, de 0 à 1 |
+| `CLASSIFIER_MIN_CONFIDENCE` | `0.9` | Confiance minimale, de 0 à 1 |
 
 ## Mesure
 
 Mesure du 1er janvier 2027 avec les 220 messages relus de T04, sur le CPU de la machine décrite dans
-[`modeles.md`](modeles.md).
+[`modeles.md`](modeles.md). Les tableaux par langue et par étiquette utilisent une confiance minimale
+de 0,7, et ont été mesurés avant l'ajout de la confirmation.
 
 Le prompt a été réglé avec d'autres messages, rédigés par une IA (`tests/data/reglage.jsonl`), puis figé
 avant la mesure. Un test vérifie qu'aucun message de T04 ne s'y trouve mot pour mot. Les formules très
@@ -96,12 +101,12 @@ Confusions graves : `saigne` → `ne_respire_pas` (2 fois), puis une fois chacun
 | Confiance minimale | Scénarios justes | Erreurs graves | Réponses justes | Erreurs graves |
 | --- | --- | --- | --- | --- |
 | 0 | 112/152 | 26 | 56/68 | 10 |
-| **0,7 (actuelle)** | 107/152 | 11 | 55/68 | 5 |
-| 0,9 | 102/152 | 4 | 52/68 | 2 |
+| 0,7 | 107/152 | 11 | 55/68 | 5 |
+| **0,9 (actuelle)** | 102/152 | 4 | 52/68 | 2 |
 | 0,99 | 86/152 | 2 | 47/68 | 1 |
 
-La valeur 0,7 a été fixée avant la mesure. Une valeur choisie d'après ce tableau devrait être vérifiée
-avec de nouveaux messages.
+La valeur 0,7 a été fixée avant la mesure. La valeur 0,9 a été choisie d'après ce tableau : elle reste à
+vérifier avec de nouveaux messages.
 
 ### Temps de réponse
 
@@ -120,8 +125,6 @@ docker compose run --rm --no-deps -e PYTHONPATH=/app -v ./tests:/tests api pytho
 
 ## Améliorations possibles
 
-- Monter la confiance minimale à 0,9 : moins d'erreurs graves, un peu plus de boutons.
-- Demander une confirmation par bouton avant de lancer un scénario choisi par le modèle.
 - Pour la darija en lettres latines, proposer directement les boutons, ou convertir le texte en lettres
   arabes avant la classification.
 - Essayer un modèle plus grand sur une machine avec un GPU.
