@@ -31,6 +31,9 @@ class ChatRequest(BaseModel):
     session_id: UUID | None = Field(default=None, description="Absent au premier message.")
     message: str | None = Field(default=None, min_length=1, max_length=1000)
     choice_id: str | None = Field(default=None, min_length=1, max_length=64)
+    step_id: str | None = Field(
+        default=None, min_length=1, max_length=200, description="Étape affichée, absente s'il n'y en a pas."
+    )
     language: Language | None = Field(default=None, description="Absent si la langue n'est pas connue.")
 
     @model_validator(mode="after")

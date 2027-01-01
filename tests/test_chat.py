@@ -60,18 +60,59 @@ def test_each_scenario_runs_from_alert_to_end(scenario):
     assert step.source.sheet_id == f"factice_{scenario}"
     steps = [step.source.step_id]
     for choice in ("oui", "suite"):
-        step = send(chat, first.session_id, choice_id=choice)
+        step = send(chat, first.session_id, choice_id=choice, step_id=steps[-1])
         steps.append(step.source.step_id)
     assert steps == ["etape_1", "etape_2", "etape_3"]
 
-    assert send(chat, first.session_id, choice_id="suite").kind == "end"
+    assert send(chat, first.session_id, choice_id="suite", step_id="etape_3").kind == "end"
+
+
+def test_resending_after_a_lost_reply_never_skips_a_step():
+    chat = service()
+    session = send(chat, choice_id="avc").session_id
+
+    for step, choice, expected in (("etape_1", "oui", "etape_2"), ("etape_2", "suite", "etape_3")):
+        for _ in range(3):
+            response = send(chat, session, choice_id=choice, step_id=step)
+            assert response.source.step_id == expected
+    for _ in range(2):
+        assert send(chat, session, choice_id="suite", step_id="etape_3").kind == "end"
+    assert chat._sessions[session][1]["answers"] == [
+        ("etape_1", "oui"), ("etape_2", "suite"), ("etape_3", "suite")
+    ]
+
+
+def test_changed_answer_after_a_lost_reply_follows_the_new_branch():
+    chat = service()
+    session = send(chat, choice_id="avc").session_id
+    send(chat, session, choice_id="oui", step_id="etape_1")
+
+    assert send(chat, session, choice_id="non", step_id="etape_1").source.step_id == "etape_3"
+
+
+def test_resending_a_scenario_or_other_situation():
+    chat = service()
+    session = send(chat, message="x").session_id
+
+    for _ in range(2):
+        assert send(chat, session, choice_id="avc").source.step_id == "etape_1"
+    for _ in range(2):
+        response = send(chat, session, choice_id="autre_situation", step_id="etape_1")
+        assert ids(response) == list(SCENARIOS)
+
+
+def test_unknown_step_is_never_shown():
+    chat = service()
+    session = send(chat, choice_id="avc").session_id
+
+    assert send(chat, session, choice_id="oui", step_id="inconnue").kind == "unavailable"
 
 
 def test_answer_selects_the_branch():
     chat = service()
     session = send(chat, choice_id="brulure").session_id
 
-    assert send(chat, session, choice_id="non").source.step_id == "etape_3"
+    assert send(chat, session, choice_id="non", step_id="etape_1").source.step_id == "etape_3"
 
 
 def test_step_text_is_exact():
@@ -98,11 +139,11 @@ def test_model_cannot_skip_a_step():
     classifier = FixedClassifier("suite")
     chat = service(classifier=classifier)
     session = send(chat, choice_id="avc").session_id
-    send(chat, session, choice_id="oui")
+    send(chat, session, choice_id="oui", step_id="etape_1")
 
-    response = send(chat, session, message="x")
+    response = send(chat, session, message="x", step_id="etape_2")
     assert response.kind == "question" and ids(response) == ["suite", "autre_situation"]
-    assert send(chat, session, choice_id="suite").source.step_id == "etape_3"
+    assert send(chat, session, choice_id="suite", step_id="etape_2").source.step_id == "etape_3"
     assert all("suite" not in allowed for allowed in classifier.allowed)
 
 
@@ -111,16 +152,17 @@ def test_unclear_answer_keeps_the_step():
     session = send(chat, choice_id="avc").session_id
 
     for fields in ({"message": "x"}, {"choice_id": "saigne"}):
-        response = send(chat, session, **fields)
+        response = send(chat, session, step_id="etape_1", **fields)
         assert response.kind == "question" and ids(response) == ["oui", "non", "autre_situation"]
-    assert send(chat, session, choice_id="oui").source.step_id == "etape_2"
+    assert send(chat, session, choice_id="oui", step_id="etape_1").source.step_id == "etape_2"
 
 
 def test_other_situation_restarts_the_choice():
     chat = service()
     session = send(chat, choice_id="avc").session_id
 
-    assert ids(send(chat, session, choice_id="autre_situation")) == list(SCENARIOS)
+    response = send(chat, session, choice_id="autre_situation", step_id="etape_1")
+    assert ids(response) == list(SCENARIOS)
     assert send(chat, session, choice_id="brulure").source.sheet_id == "factice_brulure"
 
 
@@ -166,7 +208,7 @@ def test_unknown_or_expired_session_restarts_with_alert():
 
     chat = service(ttl_seconds=0)
     session = send(chat, choice_id="avc").session_id
-    assert send(chat, session, choice_id="oui").alert
+    assert send(chat, session, choice_id="oui", step_id="etape_1").alert
 
 
 def test_sessions_are_limited_and_store_no_message():
