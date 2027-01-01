@@ -1,6 +1,6 @@
-"""Format des échanges entre la PWA et l'API (future route de conversation).
+"""Format des échanges entre la PWA et l'API (route de conversation).
 
-Proposition du ticket T02, décrite dans docs/api.md. Aucune logique n'est codée ici.
+Format décrit dans docs/api.md. Aucune logique n'est codée ici.
 
 Règle centrale : le texte renvoyé au témoin vient toujours d'une fiche validée ou
 d'un gabarit fixe, jamais d'un texte rédigé par le modèle de langage.
@@ -18,6 +18,7 @@ ResponseKind = Literal[
     "instruction",  # une étape d'une fiche validée
     "question",  # une question fermée, par exemple quand la classification est incertaine
     "out_of_scope",  # demande hors périmètre : rappel d'appeler le 141 ou le 15
+    "unavailable",  # aucune fiche validée pour ce scénario
     "end",  # fin du parcours
 ]
 
@@ -66,6 +67,7 @@ class ChatResponse(BaseModel):
     session_id: UUID
     kind: ResponseKind
     language: Language
+    alert: str | None = Field(default=None, description="Présent au premier message, à afficher en premier.")
     text: str
     source: SheetSource | None = None
     choices: list[Choice] = Field(default_factory=list)

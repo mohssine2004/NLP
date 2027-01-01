@@ -1,10 +1,15 @@
 # Format des échanges entre la PWA et l'API
 
-Proposition du ticket T02, à valider par l'équipe. Les modèles Pydantic sont dans
+Format à valider par l'équipe. Les modèles Pydantic sont dans
 [`api/schemas.py`](../api/schemas.py).
 
-La route de conversation n'existe pas encore : elle sera ajoutée par T09. Le chemin prévu est
-`POST /api/chat`.
+La route est `POST /api/chat`. En attendant T06 et T10 :
+
+- sans classification, tout message libre renvoie une question avec des boutons ;
+- sans fiche validée, le choix d'un scénario renvoie `unavailable`.
+
+Pour développer l'interface avec des fiches factices (textes « [FICTIF] », sans contenu médical),
+mettre `FAKE_SHEETS=true` dans `.env`, puis relancer `docker compose up -d`.
 
 ## Règle centrale
 
@@ -35,8 +40,9 @@ Il faut envoyer soit `message`, soit `choice_id`, pas les deux. Tout autre champ
 | Champ | Type | Description |
 | --- | --- | --- |
 | `session_id` | UUID | À renvoyer dans le message suivant |
-| `kind` | `instruction`, `question`, `out_of_scope` ou `end` | Type de réponse |
+| `kind` | `instruction`, `question`, `out_of_scope`, `unavailable` ou `end` | Type de réponse |
 | `language` | `fr`, `ar` ou `ary` | Langue du texte |
+| `alert` | texte ou `null` | Présent au premier message : à afficher avant tout le reste |
 | `text` | texte | Texte à afficher et à lire, sans modification |
 | `source` | objet ou `null` | Obligatoire quand `kind` vaut `instruction` |
 | `choices` | liste | Boutons à afficher, éventuellement vide |
@@ -49,6 +55,7 @@ Il faut envoyer soit `message`, soit `choice_id`, pas les deux. Tout autre champ
   "session_id": "3f8c2a52-6a1e-4c3b-9f7e-2d6b1c0a9e14",
   "kind": "instruction",
   "language": "fr",
+  "alert": null,
   "text": "<texte exact de l'étape, lu dans la fiche>",
   "source": {
     "sheet_id": "<identifiant de la fiche>",
@@ -65,6 +72,29 @@ Il faut envoyer soit `message`, soit `choice_id`, pas les deux. Tout autre champ
   ]
 }
 ```
+
+## Déroulement
+
+1. Au premier message, la réponse contient `alert` et un nouveau `session_id`.
+2. Une question fermée (`question`) demande la situation si elle n'est pas reconnue.
+3. Chaque étape (`instruction`) propose ses réponses dans `choices`, plus « Autre situation ».
+4. Si une réponse n'est pas comprise, `question` redonne les mêmes boutons : garder l'étape affichée.
+5. `end` termine le parcours.
+
+Une session inconnue ou expirée (2 heures, ou redémarrage de l'API) repart du début avec l'alerte :
+toujours garder le dernier `session_id` reçu.
+
+Les textes fixes sont en français pour le moment, même si une autre langue est demandée : utiliser
+le champ `language` de la réponse pour l'affichage.
+
+## Étiquettes
+
+Elles sont définies dans [`api/labels.py`](../api/labels.py) et servent aussi d'identifiants de boutons.
+
+- Scénarios : `arret_cardiaque`, `etouffement`, `hemorragie`, `brulure`, `inconscience`, `avc`
+- Réponses : `oui`, `non`, `respire`, `ne_respire_pas`, `saigne`
+- Autres étiquettes du modèle : `incertain`, `hors_perimetre`
+- Boutons seulement : `suite`, `autre_situation`
 
 ## Points à valider par l'équipe
 

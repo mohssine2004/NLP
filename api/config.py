@@ -10,6 +10,8 @@ class Settings(BaseSettings):
 
     ollama_url: str = "http://ollama:11434"
     qdrant_url: str = "http://qdrant:6333"
+    # Fiches factices, pour le développement uniquement.
+    fake_sheets: bool = False
 
 
 @lru_cache
