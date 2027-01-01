@@ -34,6 +34,9 @@ services:
       FAKE_SHEETS: ${FAKE_SHEETS:-false}
       # LangGraph installe LangSmith : aucun envoi de traces vers le cloud.
       LANGSMITH_TRACING: "false"
+    volumes:
+      # Fiches en lecture seule pour `python -m ingestion`.
+      - ./data/protocoles:/data/protocoles:ro
     networks:
       - private
     healthcheck:
