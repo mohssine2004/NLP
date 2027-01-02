@@ -76,8 +76,8 @@ class OllamaClassifier:
             self._ready = False
         if not self._ready:
             # Une fois par prompt : Ollama garde les deux en cache.
-            self.predict("test", [*SCENARIOS, OUT_OF_SCOPE], 120)
-            self.predict("test", [*ANSWERS], 120)
+            self.predict("test", [*SCENARIOS, OUT_OF_SCOPE], 300)
+            self.predict("test", [*ANSWERS], 300)
             self._ready = True
 
     def keep_warm(self, stop: Event, interval: float = 10) -> Thread:

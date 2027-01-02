@@ -4,7 +4,9 @@ import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
   server: {
-    proxy: { "/api": { target: "https://localhost", changeOrigin: true, secure: false } },
+    proxy: Object.fromEntries(["/api", "/acces"].map((path) => [
+      path, { target: "https://localhost", changeOrigin: true, secure: false },
+    ])),
   },
   preview: { proxy: {} },
   plugins: [
@@ -31,7 +33,7 @@ export default defineConfig({
       },
       workbox: {
         // Les appels à l'API ne doivent jamais recevoir la page en cache.
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/acces$/],
       },
     }),
   ],

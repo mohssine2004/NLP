@@ -8,7 +8,7 @@ from urllib.error import HTTPError
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 
-from classification.ollama import OllamaClassifier
+from classification.combinaison import CombinedClassifier
 from config import get_settings
 from graph.service import ChatService
 from graph.sheets import FakeSheetStore
@@ -32,11 +32,12 @@ MAX_AUDIO = 4 * 1024 * 1024  # environ 30 secondes, même sans compression
 
 settings = get_settings()
 voice = VoiceService(settings.speech_url, settings.speech_timeout)
-classifier = OllamaClassifier(
+classifier = CombinedClassifier(
     settings.ollama_url,
     settings.classifier_model,
     settings.classifier_timeout,
     settings.classifier_min_confidence,
+    min_answer_confidence=settings.classifier_min_answer_confidence,
 )
 
 

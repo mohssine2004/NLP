@@ -13,7 +13,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from classification.ollama import OllamaClassifier
+from classification.combinaison import CombinedClassifier
 from config import get_settings
 from labels import ANSWERS, OUT_OF_SCOPE, SCENARIOS, UNCERTAIN
 
@@ -46,11 +46,13 @@ def table(title: str, groups: dict[str, list[dict]]) -> None:
 
 def main() -> None:
     settings = get_settings()
-    classifier = OllamaClassifier(
+    classifier = CombinedClassifier(
         settings.ollama_url,
         settings.classifier_model,
         settings.classifier_timeout,
         settings.classifier_min_confidence,
+        min_answer_confidence=settings.classifier_min_answer_confidence,
+        embedding_timeout=120,
     )
     rows = [json.loads(text) for text in FILE.read_text(encoding="utf-8").splitlines()]
     rows = [row for row in rows if row["relu"]]
@@ -61,7 +63,7 @@ def main() -> None:
         label, row["confiance"] = classifier.predict(row["texte"], ALLOWED[row["etape"]], 120)
         row["temps"] = time.perf_counter() - start
         row["brute"] = label
-        sure = row["confiance"] >= settings.classifier_min_confidence
+        sure = row["confiance"] >= classifier.threshold(ALLOWED[row["etape"]])
         row["obtenue"] = label if sure else UNCERTAIN
         if number % 20 == 0:
             print(f"{number}/{len(rows)}", file=sys.stderr, flush=True)
@@ -86,7 +88,7 @@ def main() -> None:
         for (expected, got, severe), total in errors.most_common():
             print(f"| {expected} | {got} | {total} | {severe} |")
         print("\n| Confiance minimale | Justes | Erreurs graves |\n| --- | --- | --- |")
-        for threshold in (0, 0.7, 0.9, 0.99):
+        for threshold in (0, 0.4, 0.5, 0.6, 0.7, 0.8):
             simulated = [
                 row | {"obtenue": row["brute"] if row["confiance"] >= threshold else UNCERTAIN}
                 for row in part

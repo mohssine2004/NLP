@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { api } from "./api.js";
 import { direction } from "./i18n.js";
 import { Coordinates, formatTime } from "./Position.jsx";
 
@@ -19,7 +20,7 @@ export function Summary({ sessionId, language, location, landmark, notes, onNote
     const timer = setTimeout(() => controller.abort("timeout"), 10000);
     let active = true;
     setFailed(false);
-    fetch("/api/summary", {
+    api("/api/summary", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ session_id: sessionId, language }),

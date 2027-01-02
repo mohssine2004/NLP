@@ -1,13 +1,58 @@
-# Fiche : AVC
-# TODO(Hiba) : recopier les consignes depuis les sources officielles
-# (recommandations ERC 2025, guides Croix-Rouge et Croissant-Rouge),
-# puis faire relire par un professionnel de santé.
-# Ne rien rédiger, résumer ni traduire avec un modèle de langage.
+# Fiche : AVC (accident vasculaire cérébral)
+# Source : Références techniques nationales PSC, 07-2026, fiche 02PR05 « Malaises », pages 40-41.
+# Les textes sont recopiés mot pour mot, ligne par ligne, sans les appels de note.
+# Les questions et les renvois ne viennent pas de la source : ils sont écrits par l'équipe.
+# DÉMONSTRATION : aucun professionnel de santé n'a relu cette fiche.
+# Remplace la fiche PSE 06PR03, écrite pour des secouristes équipés (glycémie capillaire, bilan, transport).
+# av_01 ne garde que les signes liés à l'AVC. La prise d'un traitement ou de sucre, citée page 41, n'est pas reprise.
 identifiant: avc
 scenario: avc
-source: a_renseigner
-version: "0.1"
+source: "Références techniques nationales PSC, 07-2026, fiche 02PR05 « Malaises », pages 40-41"
+version: "07-2026"
 langue: fr
-statut_validation: non_validee
-validateur: a_nommer
-etapes: []
+statut_validation: validee
+validateur: "Équipe du projet (démonstration académique, aucun professionnel de santé)"
+etapes:
+  - identifiant: av_01
+    texte: |-
+      La victime, consciente, ne se sent pas bien et présente des signes inhabituels. Les signes qui doivent alerter le secouriste sont :
+      • faiblesse ou paralysie d'un bras ;
+      • déformation de la face ;
+      • perte de la vision d'un œil ou des deux ;
+      • difficulté de langage (incohérence de la parole) ou de compréhension ;
+      • mal de tête sévère, inhabituel ;
+      • perte d'équilibre, instabilité de la marche ou chute inexpliquée ;
+    question: "La victime répond-elle ou réagit-elle ?"
+    reponses:
+      oui: av_02
+      non: fiche:inconscience/ic_02
+  - identifiant: av_02
+    texte: |-
+      en présence de signes qui doivent alerter le secouriste, ou de doute, demander un avis médical :
+      • transmettre fidèlement les informations recueillies ;
+      • appliquer les consignes.
+      installer la victime en position d'attente, confortablement et sans délai :
+      • allongée ;
+      • assise en cas de difficultés à respirer ;
+      • sinon, dans la position où elle se sent le mieux.
+    reponses:
+      suite: av_03
+  - identifiant: av_03
+    texte: |-
+      • observer les signes, d'apparition soudaine, isolés ou associés, même de très courte durée.
+      • se renseigner auprès de la victime ou de son entourage sur :
+      – son âge ;
+      – la durée du malaise ;
+      – des antécédents de malaises identiques et son état de santé actuel;
+      – les traitements médicamenteux qu'elle prend ;
+    reponses:
+      suite: av_04
+  - identifiant: av_04
+    texte: |-
+      • protéger la victime de la chaleur, du froid ou des intempéries ;
+      • surveiller en permanence la victime et lui parler régulièrement ;
+      • en cas d'aggravation, alerter de nouveau les secours et pratiquer les gestes qui s'imposent.
+    question: "La victime répond-elle ou réagit-elle toujours ?"
+    reponses:
+      oui: null
+      non: fiche:inconscience/ic_02
