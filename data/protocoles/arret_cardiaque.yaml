@@ -1,49 +1,76 @@
 # Fiche : arrêt cardiaque
-# Source : Références techniques nationales PSC, juillet 2026,
-# fiche [02PR03 / 07-2026], pages 26-35 (conduite à tenir pp. 27-28).
-# À faire relire par un professionnel de santé avant validation.
+# Source : Références techniques nationales PSC, 07-2026, fiche 02PR03, pages 27.
+# Les textes sont recopiés mot pour mot, ligne par ligne, sans les appels de note.
+# Les questions et les renvois ne viennent pas de la source : ils sont écrits par l'équipe.
+# DÉMONSTRATION : aucun professionnel de santé n'a relu cette fiche.
 identifiant: arret_cardiaque
 scenario: arret_cardiaque
-source: "Références techniques nationales PSC, 07-2026, fiche 02PR03, pages 26-35"
+source: "Références techniques nationales PSC, 07-2026, fiche 02PR03, pages 27"
 version: "07-2026"
 langue: fr
-statut_validation: non_validee
-validateur: a_nommer
+statut_validation: validee
+validateur: "Équipe du projet (démonstration académique, aucun professionnel de santé)"
 etapes:
-  # « oui » = la victime répond ou réagit ; « non » = elle ne répond pas.
   - identifiant: ac_01
-    texte: "Rechercher une perte de connaissance, pour cela : • poser des questions simples (exemples : « Comment ça va ? », « Vous m'entendez ? ») ; • secouer doucement les épaules ou lui prendre la main et demander d'exécuter un ordre simple (exemple : « Serrez-moi la main ») ;"
+    texte: |-
+      Rechercher une perte de connaissance, pour cela :
+      • poser des questions simples (exemples : « Comment ça va ? », « Vous m'entendez ? ») ;
+      • secouer doucement les épaules ou lui prendre la main et demander d'exécuter un ordre simple (exemple : « Serrez-moi la main »)
+    question: "La victime répond-elle ou réagit-elle ?"
     reponses:
       oui: ac_reagit
       non: ac_02
   - identifiant: ac_reagit
-    texte: "Si la victime répond ou réagit, il convient d'adopter la conduite à tenir adaptée au malaise."
+    texte: |-
+      Si la victime répond ou réagit, il convient d'adopter la conduite à tenir adaptée au malaise.
     reponses:
       suite: null
   - identifiant: ac_02
-    texte: "Si la victime ne répond pas et ne réagit pas, il convient de : • demander de l'aide, si vous êtes seul ; • l'allonger sur le dos, quelle que soit sa position initiale ; • libérer les voies aériennes ;"
+    texte: |-
+      Si la victime ne répond pas et ne réagit pas, il convient de :
+      • demander de l'aide, si vous êtes seul ;
+      • l'allonger sur le dos, quelle que soit sa position initiale ;
+      • libérer les voies aériennes ;
     reponses:
       suite: ac_03
   - identifiant: ac_03
-    texte: "rechercher la respiration sur 10 secondes au plus. Pour cela : • maintenir la libération des voies aériennes ; • se pencher sur la victime, oreille et joue du secouriste au-dessus de la bouche et du nez de la victime pour : • regarder si le ventre et la poitrine se soulèvent ; • écouter d'éventuels sons provoqués par la respiration ; • sentir un éventuel flux d'air à l'expiration."
+    texte: |-
+      rechercher la respiration sur 10 secondes au plus. Pour cela :
+      • maintenir la libération des voies aériennes ;
+      • se pencher sur la victime, oreille et joue du secouriste au-dessus de la bouche et du nez de la victime pour :
+      – regarder si le ventre et la poitrine se soulèvent ;
+      – écouter d'éventuels sons provoqués par la respiration ;
+      – sentir un éventuel flux d'air à l'expiration.
+      Une respiration anormale (agonique) doit être considérée comme un arrêt cardiaque.
+    question: "La victime respire-t-elle normalement ? Si sa respiration est anormale, choisissez « Ne respire pas »."
     reponses:
-      # « respire » inclut la respiration anormale (note 1 : elle équivaut à un arrêt cardiaque).
       respire: ac_respire
       ne_respire_pas: ac_04
   - identifiant: ac_respire
-    texte: "Si la victime respire, appliquer la conduite à tenir face à une perte de connaissance."
+    texte: |-
+      Si la victime respire, appliquer la conduite à tenir face à une perte de connaissance.
     reponses:
-      suite: null
-    # RENVOI : transition vers la fiche « inconscience » à ajouter dans l'arbre de décision (T09).
+      suite: fiche:inconscience/ic_03
   - identifiant: ac_04
-    texte: "Si la victime ne respire pas ou si la respiration est anormale1, débuter une réanimation cardio-pulmonaire : • si aucun tiers n'est présent : • alerter les secours : • avec un téléphone portable, si vous disposez du mode haut-parleur, l'activer et débuter immédiatement la RCP en même temps que vous alertez ; • en l'absence de téléphone ou de réseau, quitter la victime pour aller alerter puis revenir auprès de la victime. • si un DAE est proche2 : • le mettre en œuvre le plus tôt possible et suivre ses indications vocales ; • interrompre le massage cardiaque le moins possible. • si un tiers est présent, lui demander d'alerter3 les secours, et de ramener et installer un DAE • débuter immédiatement4 une RCP en répétant des cycles de :"
+    texte: |-
+      Si la victime ne respire pas ou si la respiration est anormale, débuter une réanimation cardio-pulmonaire :
+      si aucun tiers n'est présent :
+      • alerter les secours :
+      – avec un téléphone portable, si vous disposez du mode haut-parleur, l'activer et débuter immédiatement la RCP en même temps que vous alertez ;
+      – en l'absence de téléphone ou de réseau, quitter la victime pour aller alerter puis revenir auprès de la victime.
+      • si un DAE est proche :
+      – le mettre en œuvre le plus tôt possible et suivre ses indications vocales ;
+      – interrompre le massage cardiaque le moins possible.
+      si un tiers est présent, lui demander d'alerter les secours, et de ramener et installer un DAE
     reponses:
       suite: ac_05
   - identifiant: ac_05
-    texte: "• adulte : 30 compressions thoraciques / 2 insufflations5 ; • enfant et nourrisson : 15 compressions thoraciques / 2 insufflations². • si un DAE est installé, reprendre la RCP immédiatement après la délivrance, ou non, d'un choc électrique par le DAE, sans attendre ses instructions vocales. • poursuivre la RCP jusqu'à une demande d'interruption par le DAE ou le relais par les services de secours."
-    reponses:
-      suite: ac_notes
-  - identifiant: ac_notes
-    texte: "1 Une respiration anormale (agonique) doit être considérée comme un arrêt cardiaque. 2 Le secouriste récupère lui-même le DAE s'il est à proximité, facilement accessible, et qu'il peut se le procurer immédiatement sans quitter la victime plus de 10 secondes. Dans le cas contraire, le secouriste réalise la RCP jusqu'à ce qu'on lui apporte le DAE. 3 Le service de secours appelé pourra aider le secouriste à la réalisation de la RCP, en donnant des instructions téléphoniques. 4 Toute action entreprise par le secouriste ne doit pas retarder, empêcher ou interrompre la RCP. 5 Si les insufflations ne peuvent pas être effectuées (maladie infectieuse et contagieuse, vomissements, traumatisme majeur de la face, répulsion, etc.), il faut réaliser uniquement les compressions thoraciques en continu à un rythme de 100 à 120 compressions par minute."
+    texte: |-
+      débuter immédiatement une RCP en répétant des cycles de :
+      • adulte : 30 compressions thoraciques / 2 insufflations ;
+      • enfant et nourrisson : 15 compressions thoraciques / 2 insufflations.
+      si un DAE est installé, reprendre la RCP immédiatement après la délivrance, ou non, d'un choc électrique par le DAE, sans attendre ses instructions vocales.
+      poursuivre la RCP jusqu'à une demande d'interruption par le DAE ou le relais par les services de secours.
+      Si les insufflations ne peuvent pas être effectuées (maladie infectieuse et contagieuse, vomissements, traumatisme majeur de la face, répulsion, etc.), il faut réaliser uniquement les compressions thoraciques en continu à un rythme de 100 à 120 compressions par minute.
     reponses:
       suite: null

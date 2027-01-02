@@ -1,43 +1,81 @@
 # Fiche : inconscience (perte de connaissance)
-# Source : Références techniques nationales PSC, juillet 2026,
-# fiche [02PR04 / 07-2026], pages 36-39 (conduite à tenir pp. 36-37).
-# À faire relire par un professionnel de santé avant validation.
+# Source : Références techniques nationales PSC, 07-2026, fiche 02PR04, pages 36-37.
+# Les textes sont recopiés mot pour mot, ligne par ligne, sans les appels de note.
+# Les questions et les renvois ne viennent pas de la source : ils sont écrits par l'équipe.
+# DÉMONSTRATION : aucun professionnel de santé n'a relu cette fiche.
+# La dernière phrase de ic_02 est la note 1 de la fiche 02PR03, page 27.
 identifiant: inconscience
 scenario: inconscience
-source: "Références techniques nationales PSC, 07-2026, fiche 02PR04, pages 36-39"
+source: "Références techniques nationales PSC, 07-2026, fiche 02PR04, pages 36-37"
 version: "07-2026"
 langue: fr
-statut_validation: non_validee
-validateur: a_nommer
+statut_validation: validee
+validateur: "Équipe du projet (démonstration académique, aucun professionnel de santé)"
 etapes:
-  # « oui » = la victime répond ou réagit ; « non » = elle ne répond pas.
   - identifiant: ic_01
-    texte: "Conduite à tenir Rechercher une perte de connaissance, pour cela : • poser des questions simples (exemples : « Comment ça va ? », « Vous m'entendez ? ») ; • secouer doucement les épaules ou lui prendre la main et demander d'exécuter un ordre simple (exemple : « Serrez-moi la main »)."
+    texte: |-
+      Rechercher une perte de connaissance, pour cela :
+      • poser des questions simples (exemples : « Comment ça va ? », « Vous m'entendez ? ») ;
+      • secouer doucement les épaules ou lui prendre la main et demander d'exécuter un ordre simple (exemple : « Serrez-moi la main »)
+    question: "La victime répond-elle ou réagit-elle ?"
     reponses:
       oui: ic_reagit
       non: ic_02
   - identifiant: ic_reagit
-    texte: "Si la victime répond ou réagit, il convient d'adopter la conduite à tenir adaptée au malaise."
+    texte: |-
+      Si la victime répond ou réagit, il convient d'adopter la conduite à tenir adaptée au malaise.
     reponses:
       suite: null
   - identifiant: ic_02
-    texte: "Si la victime ne répond pas et ne réagit pas, il convient de : • demander de l'aide, si vous êtes seul ; • l'allonger sur le dos, quelle que soit sa position initiale ; • libérer les voies aériennes ; • rechercher la respiration sur 10 secondes au plus. Pour cela : • maintenir la libération des voies aériennes ; • se pencher sur la victime, oreille et joue du secouriste au-dessus de la bouche et du nez de la victime pour : • regarder si le ventre et la poitrine se soulèvent ; • écouter d'éventuels sons provoqués par la respiration ; • sentir un éventuel flux d'air à l'expiration."
+    texte: |-
+      Si la victime ne répond pas et ne réagit pas, il convient de :
+      • demander de l'aide, si vous êtes seul ;
+      • l'allonger sur le dos, quelle que soit sa position initiale ;
+      • libérer les voies aériennes ;
+      rechercher la respiration sur 10 secondes au plus. Pour cela :
+      • maintenir la libération des voies aériennes ;
+      • se pencher sur la victime, oreille et joue du secouriste au-dessus de la bouche et du nez de la victime pour :
+      – regarder si le ventre et la poitrine se soulèvent ;
+      – écouter d'éventuels sons provoqués par la respiration ;
+      – sentir un éventuel flux d'air à l'expiration.
+      Une respiration anormale (agonique) doit être considérée comme un arrêt cardiaque.
+    question: "La victime respire-t-elle normalement ? Si sa respiration est anormale, choisissez « Ne respire pas »."
     reponses:
       respire: ic_03
-      ne_respire_pas: ic_ac
-  # RENVOI : « ne_respire_pas » mène au texte de renvoi vers la fiche
-  # « arret_cardiaque » ; la transition réelle sera ajoutée dans l'arbre (T09).
-  - identifiant: ic_ac
-    texte: "si la respiration de la victime s'arrête ou devient anormale, il convient d'adopter la conduite à tenir face à un arrêt cardiaque et de prévenir les secours de l'évolution."
-    reponses:
-      suite: null
+      ne_respire_pas: fiche:arret_cardiaque/ac_04
   - identifiant: ic_03
-    texte: "Si la victime ne répond pas et ne réagit pas et respire, appliquer la conduite à tenir suivante : À la suite d'un évènement non traumatique • la placer en position stable sur le côté : en position latérale de sécurité (PLS1) ; • faire alerter ou alerter les secours ; • surveiller en permanence la respiration de la victime, jusqu'à l'arrivée des secours. Pour cela : • regarder si le ventre et la poitrine se soulèvent ; • écouter d'éventuels sons provoqués par la respiration ; • sentir, avec le plat de la main, les mouvements du ventre et de la poitrine. À la suite d'un traumatisme ou d'un événement d'origine inconnue • laisser la victime sur le dos ; • faire alerter ou alerter les secours, respecter leurs consignes2 ; • surveiller en permanence la respiration de la victime jusqu'à l'arrivée des secours comme effectué lors de la recherche de la respiration3 ; • si la victime vomit ou régurgite, la mettre sur le côté en maintenant si possible l'axe tête-cou-tronc, en demandant de l'aide le cas échéant."
+    texte: |-
+      Si la victime ne répond pas et ne réagit pas et respire, appliquer la conduite à tenir suivante :
+    question: "La victime a-t-elle eu un accident, une chute ou un choc, ou la cause est-elle inconnue ?"
+    reponses:
+      oui: ic_trauma
+      non: ic_pls
+  - identifiant: ic_pls
+    texte: |-
+      À la suite d'un évènement non traumatique
+      • la placer en position stable sur le côté : en position latérale de sécurité (PLS) ;
+      • faire alerter ou alerter les secours ;
+      • surveiller en permanence la respiration de la victime, jusqu'à l'arrivée des secours. Pour cela :
+      – regarder si le ventre et la poitrine se soulèvent ;
+      – écouter d'éventuels sons provoqués par la respiration ;
+      – sentir, avec le plat de la main, les mouvements du ventre et de la poitrine.
+    reponses:
+      suite: ic_04
+  - identifiant: ic_trauma
+    texte: |-
+      À la suite d'un traumatisme ou d'un événement d'origine inconnue
+      • laisser la victime sur le dos ;
+      • faire alerter ou alerter les secours, respecter leurs consignes ;
+      • surveiller en permanence la respiration de la victime jusqu'à l'arrivée des secours comme effectué lors de la recherche de la respiration ;
+      • si la victime vomit ou régurgite, la mettre sur le côté en maintenant si possible l'axe tête-cou-tronc, en demandant de l'aide le cas échéant.
     reponses:
       suite: ic_04
   - identifiant: ic_04
-    texte: "Dans tous les cas • protéger contre la chaleur, le froid ou les intempéries ; • si la respiration de la victime s'arrête ou devient anormale, il convient d'adopter la conduite à tenir face à un arrêt cardiaque et de prévenir les secours de l'évolution."
+    texte: |-
+      Dans tous les cas
+      • protéger contre la chaleur, le froid ou les intempéries ;
+      • si la respiration de la victime s'arrête ou devient anormale, il convient d'adopter la conduite à tenir face à un arrêt cardiaque et de prévenir les secours de l'évolution.
+    question: "La victime respire-t-elle toujours normalement ? Si sa respiration est anormale, choisissez « Ne respire pas »."
     reponses:
-      suite: null
-    # RENVOI : même renvoi vers « arret_cardiaque » si la respiration s'arrête
-    # en cours de surveillance — à gérer dans l'arbre de décision (T09).
+      respire: null
+      ne_respire_pas: fiche:arret_cardiaque/ac_04

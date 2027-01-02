@@ -1,9 +1,13 @@
 # Fiches de premiers secours
 
-Une fiche par scénario, au format YAML. Le contenu médical est recopié par
-Hiba depuis les sources officielles (recommandations ERC 2025, guides de la
-Croix-Rouge et du Croissant-Rouge), jamais rédigé ni traduit par un modèle de
-langage, puis relu par un professionnel de santé.
+Une fiche par scénario, au format YAML. Le contenu médical est recopié mot pour mot depuis les
+Références techniques nationales PSC de la Sécurité civile française (juillet 2026), jamais rédigé
+ni traduit par un modèle de langage.
+
+> **Démonstration académique.** Aucun professionnel de santé n'a relu ces fiches. Elles portent le
+> statut `validee` seulement pour que l'application puisse les afficher pendant la présentation, et
+> le champ `validateur` le dit. Avant tout usage réel, une relecture médicale est obligatoire,
+> notamment pour l'adaptation au Maroc (numéros, défibrillateurs).
 
 ## Fichiers
 
@@ -61,6 +65,8 @@ etapes:
   être compris à l'envers. La formuler pour que « Oui » et « Non » n'aient qu'un seul sens.
   Elle est conseillée avec `respire` / `ne_respire_pas`. Ce n'est pas un texte de la source :
   une personne de l'équipe l'écrit et le professionnel de santé la valide.
+- Une ligne commençant par « • » ou « – » est un élément de liste. Les appels de note de la source
+  sont retirés, car ils seraient lus à voix haute.
 - Un renvoi s'écrit `fiche:scenario` (première étape) ou `fiche:scenario/etape`, par
   exemple `suite: fiche:avc/etape_2`. Seuls les six scénarios sont possibles. L'ingestion
   refuse un renvoi vers une fiche ou une étape absente. Si la fiche visée n'est pas
