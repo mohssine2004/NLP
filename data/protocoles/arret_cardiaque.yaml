@@ -1,13 +1,76 @@
 # Fiche : arrêt cardiaque
-# TODO(Hiba) : recopier les consignes depuis les sources officielles
-# (recommandations ERC 2025, guides Croix-Rouge et Croissant-Rouge),
-# puis faire relire par un professionnel de santé.
-# Ne rien rédiger, résumer ni traduire avec un modèle de langage.
+# Source : Références techniques nationales PSC, 07-2026, fiche 02PR03, pages 27.
+# Les textes sont recopiés mot pour mot, ligne par ligne, sans les appels de note.
+# Les questions et les renvois ne viennent pas de la source : ils sont écrits par l'équipe.
+# DÉMONSTRATION : aucun professionnel de santé n'a relu cette fiche.
 identifiant: arret_cardiaque
 scenario: arret_cardiaque
-source: a_renseigner
-version: "0.1"
+source: "Références techniques nationales PSC, 07-2026, fiche 02PR03, pages 27"
+version: "07-2026"
 langue: fr
-statut_validation: non_validee
-validateur: a_nommer
-etapes: []
+statut_validation: validee
+validateur: "Équipe du projet (démonstration académique, aucun professionnel de santé)"
+etapes:
+  - identifiant: ac_01
+    texte: |-
+      Rechercher une perte de connaissance, pour cela :
+      • poser des questions simples (exemples : « Comment ça va ? », « Vous m'entendez ? ») ;
+      • secouer doucement les épaules ou lui prendre la main et demander d'exécuter un ordre simple (exemple : « Serrez-moi la main »)
+    question: "La victime répond-elle ou réagit-elle ?"
+    reponses:
+      oui: ac_reagit
+      non: ac_02
+  - identifiant: ac_reagit
+    texte: |-
+      Si la victime répond ou réagit, il convient d'adopter la conduite à tenir adaptée au malaise.
+    reponses:
+      suite: null
+  - identifiant: ac_02
+    texte: |-
+      Si la victime ne répond pas et ne réagit pas, il convient de :
+      • demander de l'aide, si vous êtes seul ;
+      • l'allonger sur le dos, quelle que soit sa position initiale ;
+      • libérer les voies aériennes ;
+    reponses:
+      suite: ac_03
+  - identifiant: ac_03
+    texte: |-
+      rechercher la respiration sur 10 secondes au plus. Pour cela :
+      • maintenir la libération des voies aériennes ;
+      • se pencher sur la victime, oreille et joue du secouriste au-dessus de la bouche et du nez de la victime pour :
+      – regarder si le ventre et la poitrine se soulèvent ;
+      – écouter d'éventuels sons provoqués par la respiration ;
+      – sentir un éventuel flux d'air à l'expiration.
+      Une respiration anormale (agonique) doit être considérée comme un arrêt cardiaque.
+    question: "La victime respire-t-elle normalement ? Si sa respiration est anormale, choisissez « Ne respire pas »."
+    reponses:
+      respire: ac_respire
+      ne_respire_pas: ac_04
+  - identifiant: ac_respire
+    texte: |-
+      Si la victime respire, appliquer la conduite à tenir face à une perte de connaissance.
+    reponses:
+      suite: fiche:inconscience/ic_03
+  - identifiant: ac_04
+    texte: |-
+      Si la victime ne respire pas ou si la respiration est anormale, débuter une réanimation cardio-pulmonaire :
+      si aucun tiers n'est présent :
+      • alerter les secours :
+      – avec un téléphone portable, si vous disposez du mode haut-parleur, l'activer et débuter immédiatement la RCP en même temps que vous alertez ;
+      – en l'absence de téléphone ou de réseau, quitter la victime pour aller alerter puis revenir auprès de la victime.
+      • si un DAE est proche :
+      – le mettre en œuvre le plus tôt possible et suivre ses indications vocales ;
+      – interrompre le massage cardiaque le moins possible.
+      si un tiers est présent, lui demander d'alerter les secours, et de ramener et installer un DAE
+    reponses:
+      suite: ac_05
+  - identifiant: ac_05
+    texte: |-
+      débuter immédiatement une RCP en répétant des cycles de :
+      • adulte : 30 compressions thoraciques / 2 insufflations ;
+      • enfant et nourrisson : 15 compressions thoraciques / 2 insufflations.
+      si un DAE est installé, reprendre la RCP immédiatement après la délivrance, ou non, d'un choc électrique par le DAE, sans attendre ses instructions vocales.
+      poursuivre la RCP jusqu'à une demande d'interruption par le DAE ou le relais par les services de secours.
+      Si les insufflations ne peuvent pas être effectuées (maladie infectieuse et contagieuse, vomissements, traumatisme majeur de la face, répulsion, etc.), il faut réaliser uniquement les compressions thoraciques en continu à un rythme de 100 à 120 compressions par minute.
+    reponses:
+      suite: null

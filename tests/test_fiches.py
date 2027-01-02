@@ -107,16 +107,23 @@ def parcours(sheet):
     inaccessibles = set(par_id) - vus
     assert not inaccessibles, f"étapes inaccessibles : {inaccessibles}"
 
-    # Chaque chemin doit atteindre une fin (next -> None) sans boucle.
-    chemins = [(sheet.steps[0].id, {sheet.steps[0].id})]
-    while chemins:
-        etape_id, historique = chemins.pop()
-        cibles = par_id[etape_id].next.values()
-        for cible in cibles:
-            if cible not in par_id:  # fin, ou renvoi vers une autre fiche
-                continue
-            assert cible not in historique, f"boucle detectee a {cible}"
-            chemins.append((cible, historique | {cible}))
+    # Depuis chaque étape, une fin ou un renvoi reste possible : une boucle doit avoir une sortie.
+    finissent = {step.id for step in sheet.steps if any(c not in par_id for c in step.next.values())}
+    while True:
+        nouvelles = {
+            step.id for step in sheet.steps if finissent & set(step.next.values())
+        } - finissent
+        if not nouvelles:
+            break
+        finissent |= nouvelles
+    sans_fin = set(par_id) - finissent
+    assert not sans_fin, f"étapes sans fin possible : {sans_fin}"
+
+
+def test_parcours_des_fiches_remplies():
+    """Chaque fiche avec des étapes : toutes accessibles, toutes les branches finissent."""
+    for fiche in charger_fiches(PROTOCOLES):
+        parcours(fiche.sheet)
 
 
 def test_parcours_complet_atteint_une_fin(tmp_path):
@@ -159,6 +166,18 @@ class _StoreTest:
         if scenario != self._sheet.scenario or language != self._sheet.language:
             return None
         return self._sheet.model_copy(update={"status": "validee"})
+
+
+def test_boucle_sans_sortie_detectee(tmp_path):
+    ecrire_fiche_test(tmp_path, [
+        {"id": "etape_1", "next": {"oui": "etape_2", "non": None}},
+        {"id": "etape_2", "next": {"suite": "etape_3"}},
+        {"id": "etape_3", "next": {"suite": "etape_2"}},
+    ])
+    sheet = charger_fiches(tmp_path)[0].sheet
+
+    with pytest.raises(AssertionError, match="sans fin"):
+        parcours(sheet)
 
 
 def test_etape_inaccessible_detectee(tmp_path):

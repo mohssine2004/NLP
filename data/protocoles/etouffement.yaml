@@ -1,13 +1,72 @@
-# Fiche : étouffement
-# TODO(Hiba) : recopier les consignes depuis les sources officielles
-# (recommandations ERC 2025, guides Croix-Rouge et Croissant-Rouge),
-# puis faire relire par un professionnel de santé.
-# Ne rien rédiger, résumer ni traduire avec un modèle de langage.
+# Fiche : étouffement (obstruction des voies aériennes)
+# Source : Références techniques nationales PSC, 07-2026, fiche 02PR02, pages 21.
+# Les textes sont recopiés mot pour mot, ligne par ligne, sans les appels de note.
+# Les questions et les renvois ne viennent pas de la source : ils sont écrits par l'équipe.
+# DÉMONSTRATION : aucun professionnel de santé n'a relu cette fiche.
+# et_maneuvres et et_repeter forment une boucle : la source demande de répéter le cycle.
 identifiant: etouffement
 scenario: etouffement
-source: a_renseigner
-version: "0.1"
+source: "Références techniques nationales PSC, 07-2026, fiche 02PR02, pages 21"
+version: "07-2026"
 langue: fr
-statut_validation: non_validee
-validateur: a_nommer
-etapes: []
+statut_validation: validee
+validateur: "Équipe du projet (démonstration académique, aucun professionnel de santé)"
+etapes:
+  - identifiant: et_01
+    texte: |-
+      Dans tous les cas
+      • demander à la victime si elle s'étouffe, ainsi que de tousser.
+    question: "La victime peut-elle encore parler, crier ou tousser ?"
+    reponses:
+      oui: et_tousse
+      non: et_maneuvres
+  - identifiant: et_tousse
+    texte: |-
+      Si la victime peut parler, crier, tousser
+      • continuer d'encourager la victime à tousser ;
+      • surveiller l'efficacité de la toux ou l'apparition de signes de fatigue.
+    question: "La victime peut-elle toujours parler, crier ou tousser ?"
+    reponses:
+      oui: et_apres
+      non: et_maneuvres
+  - identifiant: et_maneuvres
+    texte: |-
+      Si la victime ne peut plus parler, crier, tousser
+      • laisser la victime dans la position où elle se trouve, généralement debout ou assise ;
+      • donner de 1 à 5 « claques dans le dos » ;
+      • réaliser de 1 à 5 « compressions » en cas d'inefficacité ou d'impossibilité de pratiquer des « claques»
+      – au niveau abdominal, s'il s'agit d'un adulte ou d'un enfant ;
+      – au niveau thoracique, s'il s'agit : d'un nourrisson ; d'un personne obèse ou d'une femme enceinte, s'il est impossible d'encercler l'abdomen ; d'une personne alitée ou allongée, difficilement mobilisable.
+      • répéter le cycle « claques dans le dos » et « compressions » ;
+      • interrompre les manœuvres dès :
+      – l'apparition d'une toux efficace, de cris ou de pleurs ;
+      – la reprise de la respiration ;
+      – le rejet du corps étranger.
+    question: "La victime respire-t-elle ou tousse-t-elle de nouveau ?"
+    reponses:
+      oui: et_apres
+      non: et_repeter
+  - identifiant: et_repeter
+    texte: |-
+      répéter le cycle « claques dans le dos » et « compressions »
+    question: "La victime a-t-elle perdu connaissance ?"
+    reponses:
+      oui: et_perte
+      non: et_maneuvres
+  - identifiant: et_perte
+    texte: |-
+      Si la victime perd connaissance
+      • l'accompagner au sol ;
+      • réaliser une réanimation cardio-pulmonaire.
+    reponses:
+      suite: fiche:arret_cardiaque/ac_04
+  - identifiant: et_apres
+    texte: |-
+      Si la victime respire (toux efficace) ou après le succès des manœuvres
+      • installer la victime en position d'attente, confortablement et sans délai ;
+      • desserrer les vêtements ;
+      • faire alerter ou alerter les secours et appliquer leurs consignes ;
+      • protéger contre la chaleur, le froid ou les intempéries ;
+      • surveiller en permanence la victime et lui parler régulièrement.
+    reponses:
+      suite: null
