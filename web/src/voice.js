@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { api } from "./api.js";
 
 const MAX_RECORDING = 20000;
 const TIMEOUT = 20000;
@@ -64,7 +65,7 @@ export function useMicrophone({ language, onText, onProblem }) {
       setState("transcribing");
       const limit = setTimeout(() => job.controller.abort(), TIMEOUT);
       try {
-        const response = await fetch(`/api/transcribe?language=${language}`, {
+        const response = await api(`/api/transcribe?language=${language}`, {
           method: "POST",
           headers: { "Content-Type": "application/octet-stream" },
           body: new Blob(chunks),
@@ -120,7 +121,7 @@ export function useSpeaker(onProblem) {
     request.current = controller;
     const timer = setTimeout(() => controller.abort("timeout"), TIMEOUT);
     try {
-      const response = await fetch("/api/speak", {
+      const response = await api("/api/speak", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ session_id: sessionId }),

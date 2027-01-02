@@ -1,14 +1,44 @@
-# HTTPS local : certificat signé par l'autorité interne de Caddy.
+{
+	default_sni {$DEFAULT_SNI}
+}
+
+# HTTPS local : certificat signé par l'autorité interne de Caddy. HTTP est redirigé vers HTTPS.
 {$SITE_ADDRESS:localhost} {
 	tls internal
 
-	# TODO (sprint 1) : exiger une clé API sur /api (variable API_KEY).
-	# TODO (sprint 1) : limiter le débit sur /api. Ce n'est pas inclus dans
-	# l'image officielle, il faudra une image Caddy avec un module dédié.
-
-	# /api/health est transmis à l'API sous la forme /health.
-	handle_path /api/* {
+	# Surveillance, sans clé ni limite. /api/health devient /health.
+	handle /api/health {
+		uri strip_prefix /api
 		reverse_proxy api:8000
+	}
+
+	handle_path /api/* {
+		# La limite passe avant la clé : essayer des clés au hasard est aussi limité.
+		rate_limit {
+			zone api {
+				key {remote_host}
+				events {$RATE_LIMIT:120}
+				window 1m
+			}
+		}
+
+		@refuse {
+			not header X-API-Key {$API_KEY}
+			not header_regexp Cookie (^|;\s*)cle={$API_KEY}(;|$)
+		}
+		respond @refuse 401
+
+		reverse_proxy api:8000 {
+			header_up -Cookie
+			header_up -X-API-Key
+		}
+	}
+
+	# Donne la clé au navigateur, dans un cookie illisible par JavaScript et limité à ce site.
+	header /acces Cache-Control no-store
+	handle /acces {
+		header Set-Cookie "cle={$API_KEY}; Path=/api; Max-Age=86400; HttpOnly; Secure; SameSite=Strict"
+		respond 204
 	}
 
 	handle {

@@ -80,6 +80,7 @@ button {
 
 .choices button { background: white; color: #12366f; }
 .secondary { margin-top: .75rem; background: white; color: #12366f; }
+article p, .summary li p { white-space: pre-line; }
 .question { font-size: 1.2rem; font-weight: 700; }
 .open-summary { width: 100%; }
 .card { display: grid; gap: .5rem; }

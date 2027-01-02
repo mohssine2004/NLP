@@ -4,13 +4,15 @@ name: nlp
 
 services:
   proxy:
-    image: caddy:2.11.9
+    build: ./proxy
     restart: unless-stopped
     ports:
       - "${HTTP_PORT:-80}:80"
       - "${HTTPS_PORT:-443}:443"
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+      API_KEY: ${API_KEY:-}
+      RATE_LIMIT: ${RATE_LIMIT:-120}
     volumes:
       - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -34,7 +36,8 @@ services:
       SPEECH_URL: http://speech:8000
       CLASSIFIER_MODEL: ${CLASSIFIER_MODEL:-qwen2.5:3b}
       CLASSIFIER_TIMEOUT: ${CLASSIFIER_TIMEOUT:-6}
-      CLASSIFIER_MIN_CONFIDENCE: ${CLASSIFIER_MIN_CONFIDENCE:-0.9}
+      CLASSIFIER_MIN_CONFIDENCE: ${CLASSIFIER_MIN_CONFIDENCE:-0.5}
+      CLASSIFIER_MIN_ANSWER_CONFIDENCE: ${CLASSIFIER_MIN_ANSWER_CONFIDENCE:-0.6}
       FAKE_SHEETS: ${FAKE_SHEETS:-false}
       # LangGraph installe LangSmith : aucun envoi de traces vers le cloud.
       LANGSMITH_TRACING: "false"

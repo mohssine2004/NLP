@@ -15,8 +15,9 @@ class Settings(BaseSettings):
     classifier_model: str = "qwen2.5:3b"
     # Délai maximal d'une classification, en secondes. L'écran abandonne après 10 s.
     classifier_timeout: float = Field(default=6, gt=0, lt=10)
-    # En dessous de cette confiance (0 à 1), l'étiquette devient `incertain`.
-    classifier_min_confidence: float = Field(default=0.9, ge=0, le=1)
+    # En dessous de cette confiance (0 à 1), l'étiquette devient `incertain` : situation, puis réponse.
+    classifier_min_confidence: float = Field(default=0.5, ge=0, le=1)
+    classifier_min_answer_confidence: float = Field(default=0.6, ge=0, le=1)
     # Service vocal local (dossier speech/) et délai maximal en secondes.
     speech_url: str = "http://speech:8000"
     speech_timeout: float = Field(default=20, gt=0)

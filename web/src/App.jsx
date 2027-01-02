@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { api } from "./api.js";
 import { TEXTS, direction } from "./i18n.js";
 import { Position, usePosition } from "./Position.jsx";
 import { Summary } from "./Summary.jsx";
@@ -78,7 +79,7 @@ export default function App() {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10000);
     try {
-      const response = await fetch("/api/chat", {
+      const response = await api("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...input, language, session_id: reply?.session_id, step_id: step?.source.step_id, sheet_id: step?.source.sheet_id }),
